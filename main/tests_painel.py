@@ -344,7 +344,7 @@ class LogoOrgaunTests(BaseData):
 		self.assertLess(kiri, kanan)
 		self.assertIn(self.org.logo.url, html[kiri:kanan])             # logo orgaun iha karuk
 		self.assertIn('logo_plp.png', html[kanan:html.index('k-t1')])  # logo PLP iha los
-		self.assertNotIn('bandeira_plp.jpg" alt="PLP"', html[kiri:kanan])
+		self.assertNotIn('bandeira_kartaun.png', html[kiri:kanan])
 
 	def test_kartaun_orgaun_sein_logo_hatudu_kodigu(self):
 		html = self.kartaun(self.m1).content.decode('utf-8')
@@ -355,7 +355,7 @@ class LogoOrgaunTests(BaseData):
 	def test_kartaun_membru_sein_orgaun_hanesan_modelu(self):
 		html = self.kartaun(self.m2).content.decode('utf-8')           # m2 laiha orgaun
 		kiri = html[html.index('k-flag-kiri'):html.index('k-flag-kanan')]
-		self.assertIn('bandeira_plp.jpg', kiri)
+		self.assertIn('bandeira_kartaun.png', kiri)
 		self.assertNotIn('k-org', kiri)
 
 	def test_kartaun_hotu_logo_orgaun_tuir_membru(self):
@@ -364,7 +364,7 @@ class LogoOrgaunTests(BaseData):
 		r = self.client.get(reverse('membro-kartaun-hotu'), {'cetak': 1})
 		html = r.content.decode('utf-8')
 		self.assertEqual(html.count(self.org.logo.url), 1)             # m1 deit; m2 laiha orgaun
-		self.assertEqual(html.count('k-emblema-logo'), 2)              # logo PLP iha los iha kartaun hotu
+		self.assertEqual(html.count('class="k-flag-kanan k-seal"'), 2)  # logo PLP iha los iha kartaun hotu
 
 	def test_varanda_logo_orgaun_rasik_no_kodigu(self):
 		self.org.logo.save('logo.png', _png(), save=True)
@@ -523,3 +523,36 @@ class LogoUploadTests(BaseData):
 		self.assertContains(r, 'Troka logo organizasaun')
 		self.login(roles.PRESIDENTE)
 		self.assertNotIn('logo_url', self.client.get(reverse('home')).context)
+
+
+from membro.kartaun import data_kartaun, label_pozisaun
+
+
+class PozisaunKartaunTests(BaseData):
+	def aloka(self, m, nivel, pozisaun, **kw):
+		return Alokasaun.objects.create(membro=m, nivel=nivel, pozisaun=pozisaun, ativu='Sim', data_hahu=HOJE, **kw)
+
+	def test_vice_sai_vise_presidente_iha_nasionál_departamentu_orgaun(self):
+		a = self.aloka(self.m2, 'Nasional', 'Vice 1')
+		self.assertEqual(label_pozisaun(a), 'Vise Presidente')
+		self.assertEqual(data_kartaun(self.m2, [a])['posisaun'], 'Vise Presidente')          # nasionál: laiha sufiksu
+		b = self.aloka(self.m2, 'Organizasaun', 'Vice 3', organizasaun=self.org)
+		self.assertEqual(data_kartaun(self.m2, [b])['posisaun'], 'Vise Presidente - OJP')
+		c = self.aloka(self.m2, 'Departamentu', 'Vice 2', departamentu=self.dep)
+		self.assertEqual(label_pozisaun(c), 'Vise Presidente')
+
+	def test_vice_iha_nivel_teritoriál_sai_vise_koordenador(self):
+		a = self.aloka(self.m2, 'Munisipiu', 'Vice 1', municipality=self.mun2)
+		self.assertEqual(data_kartaun(self.m2, [a])['posisaun'], 'Vise Koordenador - Baucau')
+
+	def test_pozisaun_seluk_la_muda(self):
+		for niv, poz in (('Nasional', 'Presidente'), ('Nasional', 'Sekretaria'), ('Departamentu', 'Presidente Departamentu')):
+			self.assertEqual(label_pozisaun(Alokasaun(nivel=niv, pozisaun=poz)), poz)
+		self.assertEqual(label_pozisaun(None), 'Membru')
+
+	def test_kartaun_iha_ttd_no_font_serif(self):
+		self.login(roles.PRESIDENTE)
+		r = self.client.get(reverse('membro-kartaun', args=[self.m1.hashed]))
+		self.assertContains(r, 'ttd_presidente.png')
+		self.assertContains(r, 'Município :')
+		self.assertContains(r, 'Data de Nascimento :')

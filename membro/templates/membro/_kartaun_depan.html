@@ -1,31 +1,33 @@
 {% load static %}
 		<div class="kartaun kartaun-frente">
+			<img class="k-watermark" src="{% static 'main/images/logo_plp.png' %}" alt="" aria-hidden="true">
 			{% if org_kode %}
-			{% if logo_org %}<img class="k-flag k-flag-kiri k-org" src="{{ logo_org }}" alt="{{ org_kode }}">
-			{% else %}<div class="k-flag k-flag-kiri k-org-kode" role="img" aria-label="{{ org_kode }}"><span>{{ org_kode }}</span></div>{% endif %}
-			{% else %}<img class="k-flag k-flag-kiri" src="{% static 'main/images/bandeira_plp.jpg' %}" alt="PLP">{% endif %}
-			<div class="k-flag k-flag-kanan k-emblema"><img class="k-emblema-bg" src="{% static 'main/images/bandeira_plp.jpg' %}" alt=""><img class="k-emblema-logo" src="{% static 'main/images/logo_plp.png' %}" alt="PLP"></div>
+			{% if logo_org %}<img class="k-flag-kiri k-org" src="{{ logo_org }}" alt="{{ org_kode }}">
+			{% else %}<div class="k-flag-kiri k-org-kode" role="img" aria-label="{{ org_kode }}"><span>{{ org_kode }}</span></div>{% endif %}
+			{% else %}<img class="k-flag-kiri k-flag" src="{% static 'main/images/bandeira_kartaun.png' %}" alt="PLP">{% endif %}
+			<img class="k-flag-kanan k-seal" src="{% static 'main/images/logo_plp.png' %}" alt="PLP">
 			<div class="k-t1">PARTIDO DA LIBERTAÇÃO POPULAR - PLP</div>
 			<div class="k-t2">SEDE NACIONAL RUA FOMENTO II, DILI, TIMOR-LESTE</div>
 			<div class="k-t3">CARTÃO DE MEMBRO</div>
 			<div class="k-biru"></div><div class="k-verde"></div>
-			<div class="k-lokal" style="left:11.5px"><b>Município:</b><span>{{ obj.municipality|default:"-" }}</span></div>
-			<div class="k-lokal" style="left:67px"><b>Postu Administrativo:</b><span>{{ obj.post|default:"-" }}</span></div>
-			<div class="k-lokal" style="left:205px"><b>Suco:</b><span>{{ obj.village|default:"-" }}</span></div>
+			<div class="k-lokal" style="left:7.8px"><span class="l">Município :</span><b>{{ obj.municipality|default:"-" }}</b></div>
+			<div class="k-lokal" style="left:69.9px"><span class="l">Posto Administrativo :</span><b>{{ obj.post|default:"-" }}</b></div>
+			<div class="k-lokal" style="left:173.7px"><span class="l">Suco :</span><b>{{ obj.village|default:"-" }}</b></div>
 			<div class="k-garis"></div>
 			{% if presidente_fotu %}<img class="k-pres-fotu" src="{% static 'main/images/presidente_plp.jpg' %}" alt="{{ presidente_naran }}">{% endif %}
 			<div class="k-foto">{% if obj.image %}<img src="{% url 'membro-fotu' hashid %}" alt="Fotu">{% else %}<i class="fa fa-user"></i>{% endif %}</div>
 			<div class="k-col k-col1">
-				<div class="k-f"><b>No. Militante:</b><span>{{ nu_militante }}</span></div>
-				<div class="k-f"><b>Nome:</b><span{% if obj.nome|length > 24 %} class="k-kecil"{% endif %}>{{ obj.nome }}</span></div>
-				<div class="k-f"><b>Posição:</b><span{% if posisaun|length > 24 %} class="k-kecil"{% endif %}>{{ posisaun }}</span></div>
-				<div class="k-f"><b>Data de Nascimento:</b><span>{{ obj.date_of_birth|date:"d/m/Y"|default:"-" }}</span></div>
+				<div class="k-f"><span class="l">No. Militante :</span><b>{{ nu_militante }}</b></div>
+				<div class="k-f"><span class="l">Nome :</span><b{% if obj.nome|length > 24 %} class="k-kecil"{% endif %}>{{ obj.nome }}</b></div>
+				<div class="k-f"><span class="l">Posição :</span><b{% if posisaun|length > 24 %} class="k-kecil"{% endif %}>{{ posisaun }}</b></div>
+				<div class="k-f"><span class="l">Data de Nascimento :</span><b>{{ obj.date_of_birth|date:"d/m/Y"|default:"-" }}</b></div>
 			</div>
 			<div class="k-col k-col2">
-				<div class="k-f"><b>Aldeia:</b><span class="k-satu" title="{{ obj.aldeia|default:'' }}">{{ obj.aldeia|default:"-" }}</span></div>
-				<div class="k-f"><b>No. Eleitoral:</b><span class="k-satu">{{ obj.nu_eleitoral|default:"-" }}</span></div>
-				<div class="k-f"><b>Emitido:</b><span>{{ emitidu|date:"d/m/Y" }}</span></div>
+				<div class="k-f"><span class="l">Aldeia :</span><b class="k-satu" title="{{ obj.aldeia|default:'' }}">{{ obj.aldeia|default:"-" }}</b></div>
+				<div class="k-f"><span class="l">No. Eleitoral :</span><b class="k-satu">{{ obj.nu_eleitoral|default:"-" }}</b></div>
+				<div class="k-f"><span class="l">Emitido :</span><b>{{ emitidu|date:"d/m/Y" }}</b></div>
 			</div>
+			<img class="k-ttd" src="{% static 'main/images/ttd_presidente.png' %}" alt="">
 			<div class="k-pres-naran">{{ presidente_naran }}</div>
 			<div class="k-pres-titulu">{{ presidente_titulu }}</div>
 			<div class="k-rodape">Este Cartão é a propriedade de militante do PLP</div>
