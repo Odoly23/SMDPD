@@ -17,11 +17,11 @@ NIVEL = [('Nasional', 'Nasionál'), ('Departamentu', 'Departamentu'), ('Munisipi
 NIVEL_SLUG = {n.lower(): n for n, _ in NIVEL}
 
 VICE_BARAK = ['Vice 1', 'Vice 2', 'Vice 3', 'Vice 4', 'Vice 5', 'Vice 6', 'Vice 7', 'Vice 8']  # Departamentu no Orgaun/Movimentu
-POZISAUN_LIST = ['Presidente', 'Presidente Departamentu', 'Koordenador'] + VICE_BARAK + ['Sekretaria', 'Membru']
+POZISAUN_LIST = ['Presidente', 'Presidente Departamentu', 'Koordenador'] + VICE_BARAK + ['Sekretaria', 'Assesor Partido', 'Membru']
 EDUKASAUN = [('SD', 'SD'), ('SMP', 'SMP'), ('SMA', 'SMA'), ('D3', 'D3'), ('Kandidatu S1', 'Kandidatu S1'), ('S1', 'S1'), ('S2', 'S2'), ('S3', 'S3')]
 POZISAUN = [(p, p) for p in POZISAUN_LIST]
 POZISAUN_POR_NIVEL = {
-	'Nasional': ['Presidente', 'Vice 1', 'Vice 2', 'Vice 3', 'Vice 4', 'Sekretaria', 'Membru'],
+	'Nasional': ['Presidente', 'Vice 1', 'Vice 2', 'Vice 3', 'Vice 4', 'Sekretaria', 'Assesor Partido', 'Membru'],
 	'Departamentu': ['Presidente Departamentu', 'Koordenador'] + VICE_BARAK + ['Membru'],
 	'Munisipiu': ['Koordenador', 'Vice 1', 'Vice 2', 'Vice 3', 'Vice 4', 'Sekretaria', 'Membru'],
 	'Postu': ['Koordenador', 'Vice 1', 'Vice 2', 'Vice 3', 'Vice 4', 'Sekretaria', 'Membru'],

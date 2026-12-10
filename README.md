@@ -47,6 +47,18 @@ python manage.py import_see /dalan/Database_SEE-PLP_2026.xlsx             # memb
 
 **Relatoriu → Rekursu** (`/report/rekursu/`) = formulariu *Baze de Dadus ba Rekursus Intelektuais* (Orgaun Konsultivu/SEE): lista alfabétika ho Area Estudu, Nivel, Esperensia, Kontribuisaun, Munisipiu Orijin/Rezidensia, Nu. Kontaktu no Email, bele **imprime** (A4 landscape, títulu no assinatura bele edita molok imprime) no **esporta CSV**. Títulu no sede orgaun hanesan iha Data Master → Orgaun/Movimentu.
 
+## Importa Wilayah no Membru husi Excel
+
+File prontu iha `docs/import/`: `Wilayah_Timor-Leste_DM31-2026.xlsx` (14 munisipiu, 71 postu, 472 suku, 2250 aldeia) no `Modelu_Importa_Membru.xlsx`.
+
+**Wilayah** (Admin): *Data Master > Munisipiu/Postu/Suku/Aldeia > Importa Wilayah (Excel)*, ka `python manage.py import_wilayah file.xlsx [--dry-run]`.
+Folha `Munisipiu`, `Postu`, `Suku`, `Aldeia`. Seguru atu la'o dala barak (tuir kódigu); "Descarga Excel" fo wilayah agora atu edita no importa fali.
+
+**Membru** (Sekretaria, koordenador): *Lista Membru > Importa Membru > Modelu Excel*. Folha `Membru` (liña 1 = títulu koluna);
+`aldeia_code` ka naran `munisipiu/postu/suku/aldeia`; `nu_eleitoral`, `nu_bi`, `telefone` formatu teks. Maksimu 5000 linha iha web.
+Ba file boot: `python manage.py import_membru file.xlsx [--dry-run] [--aprova] [--user admin]`. Membru foun hetan estatutu *Pendente*.
+Linha hotu tenke loos; se iha erru ida, laiha buat ida mak rai. Dadus pesoál membru LA tama iha repositóriu.
+
 ## Fitur ba partidu boot
 
 - **Anunsiu** (`/anunsiu/`): komunikadu husi lideransa ba PLP tomak, munisipiu, orgaun/movimentu ka departamentu. Kria: Presidente/Sekretaria Nasionál (hotu), Presidente Orgaun, Presidente Departamentu no Koordenador Munisipal (unidade rasik). Uzuáriu iha audiens simu notifikasaun; anunsiu hatudu iha Varanda; bele marka *importante* no iha data validu.

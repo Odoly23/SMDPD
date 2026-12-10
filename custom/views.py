@@ -1,13 +1,14 @@
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.db.models import Count, ProtectedError
-from django.http import Http404
+from django.http import Http404, HttpResponse
 from django.shortcuts import render, redirect, get_object_or_404
 from django.views.decorators.http import require_POST
 from config import roles
 from config.decorators import allowed_users
 from config.user_utils import c_user_group
 from custom.forms import MunicipalityForm, PostForm, VillageForm, AldeiaForm, DepartamentuForm, OrganizasaunForm
+from custom.wilayah_import import FileLaLoos, esporta_xlsx, importa_atomiku, lee_xlsx
 from custom.models import Municipality, AdministrativePost, Village, Aldeia, Departamentu, Organizasaun
 
 
@@ -128,3 +129,44 @@ def MasterDel(request, tipu, pk):
 	except ProtectedError:
 		messages.error(request, 'La bele hamoos: iha data seluk ne\'ebé uza ona.')
 	return redirect('master-list', tipu)
+
+
+# ---------- import/esporta wilayah (Excel) -- Admin ----------
+XLSX = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+
+
+@login_required
+@allowed_users(allowed_roles=[roles.ADMIN])
+def WilayahExport(request):
+	"""Descarga wilayah ne'ebé iha database (Excel ho folha Munisipiu, Postu, Suku, Aldeia): bele edita no importa fali."""
+	response = HttpResponse(content_type=XLSX)
+	response['Content-Disposition'] = 'attachment; filename="wilayah_timor-leste.xlsx"'
+	esporta_xlsx().save(response)
+	return response
+
+
+@login_required
+@allowed_users(allowed_roles=[roles.ADMIN])
+def WilayahImport(request):
+	"""Importa wilayah husi Excel. Se iha erru ka "Verifika deit" aktivu, laiha buat ida mak rai."""
+	context = {'group': c_user_group(request.user), 'title': 'Importa Wilayah', 'legend': 'Importa Wilayah (Excel)'}
+	if request.method == 'POST':
+		arkivu = request.FILES.get('arkivu')
+		verifika = request.POST.get('verifika') == 'on'
+		if not arkivu or not arkivu.name.lower().endswith('.xlsx'):
+			messages.error(request, 'Hili file Excel (.xlsx).')
+			return render(request, 'custom/wilayah_import.html', context)
+		try:
+			dados = lee_xlsx(arkivu)
+		except FileLaLoos as e:
+			messages.error(request, str(e))
+			return render(request, 'custom/wilayah_import.html', context)
+		r = importa_atomiku(dados, verifika)
+		context.update({'r': r, 'verifika': verifika})
+		if r['erru']:
+			messages.error(request, f'Import la rai: iha {len(r["erru"])} erru. Hadia no tau fali.')
+		elif verifika:
+			messages.success(request, 'Verifikasaun OK (la rai). Hasai tanda "Verifika deit" atu rai.')
+		else:
+			messages.success(request, 'Wilayah importa ho susesu.')
+	return render(request, 'custom/wilayah_import.html', context)

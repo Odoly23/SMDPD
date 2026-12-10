@@ -1,0 +1,56 @@
+{% extends "main/layout.html" %}
+{% block crumbs %}
+<li class="breadcrumb-item"><a href="{% url 'master-list' 'munisipiu' %}">Data Master</a></li>
+<li class="breadcrumb-item active" aria-current="page">Importa Wilayah</li>
+{% endblock %}
+{% block content %}
+<div class="row">
+	<div class="col-lg-5 mb-3">
+		<div class="card h-100">
+			<div class="card-header">Importa wilayah husi Excel</div>
+			<div class="card-body">
+				<form method="post" enctype="multipart/form-data">{% csrf_token %}
+					<div class="form-group">
+						<label for="arkivu">File Excel (.xlsx, to'o 5 MB)</label>
+						<input type="file" class="form-control-file" id="arkivu" name="arkivu" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" required>
+					</div>
+					<div class="form-check mb-3">
+						<input class="form-check-input" type="checkbox" name="verifika" id="verifika" {% if verifika or not r %}checked{% endif %}>
+						<label class="form-check-label" for="verifika">Verifika deit (la rai)</label>
+					</div>
+					<button class="btn btn-primary" type="submit"><i class="fa fa-upload"></i> Prosesa</button>
+					<a class="btn btn-outline-success" href="{% url 'wilayah-export' %}"><i class="fa fa-file-excel-o"></i> Descarga wilayah agora</a>
+				</form>
+				<hr>
+				<p class="text-gray mb-0"><small>Seguru atu la'o dala barak: dadus ne'ebé iha ona atualiza tuir <strong>kódigu</strong>, ne'ebé foun aumenta. La hamoos buat ida. Se iha erru ida, laiha buat ida mak rai.</small></p>
+			</div>
+		</div>
+	</div>
+	<div class="col-lg-7 mb-3">
+		<div class="card h-100">
+			<div class="card-header">Formatu Excel</div>
+			<div class="card-body">
+				<p>Workbook ho folha <strong>Munisipiu</strong>, <strong>Postu</strong>, <strong>Suku</strong> no <strong>Aldeia</strong> (liña 1 = títulu koluna):</p>
+				<ul class="small pl-3">
+					<li><strong>Munisipiu</strong>: <code>code</code>, <code>name</code></li>
+					<li><strong>Postu</strong>: <code>munisipiu</code> (kódigu munisipiu), <code>code</code>, <code>name</code></li>
+					<li><strong>Suku</strong>: <code>suku_code</code>, <code>suku</code>, <code>postu_code</code> (suku sein postu_code la tama)</li>
+					<li><strong>Aldeia</strong>: <code>suku_code</code>, <code>aldeia_code</code>, <code>aldeia</code></li>
+				</ul>
+				<p class="text-gray mb-0"><small>Dalan ida-ne'ebé diak liu: hili <em>Descarga wilayah agora</em>, edita iha Excel, depois importa fali.</small></p>
+			</div>
+		</div>
+	</div>
+</div>
+{% if r %}
+<div class="card {% if r.erru %}border-danger{% else %}border-success{% endif %}">
+	<div class="card-header">Rezultadu {% if verifika %}(verifika deit, la rai){% endif %}</div>
+	<div class="card-body">
+		<p>Foun: munisipiu <strong>{{ r.mun }}</strong>, postu <strong>{{ r.postu }}</strong>, suku <strong>{{ r.suku }}</strong>, aldeia <strong>{{ r.aldeia }}</strong>.
+		{% if not r.erru and not verifika %}Total iha sistema: {{ r.total.0 }} munisipiu, {{ r.total.1 }} postu, {{ r.total.2 }} suku, {{ r.total.3 }} aldeia.{% endif %}</p>
+		{% if r.verifika %}<div class="alert alert-warning py-2">{{ r.verifika|length }} suku seidauk iha <code>postu_code</code> (la tama): {% for v in r.verifika|slice:":10" %}{{ v }}{% if not forloop.last %}; {% endif %}{% endfor %}</div>{% endif %}
+		{% for e in r.erru|slice:":200" %}<div class="text-danger small">{{ e }}</div>{% endfor %}
+	</div>
+</div>
+{% endif %}
+{% endblock %}

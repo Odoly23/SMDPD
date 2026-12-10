@@ -556,3 +556,33 @@ class PozisaunKartaunTests(BaseData):
 		self.assertContains(r, 'ttd_presidente.png')
 		self.assertContains(r, 'Município :')
 		self.assertContains(r, 'Data de Nascimento :')
+
+
+class AssesorPartidoTests(BaseData):
+	def test_pozisaun_assesor_iha_nivel_nasionál_no_orden(self):
+		from membro.models import POZISAUN_POR_NIVEL, POZISAUN_LIST
+		self.assertIn('Assesor Partido', POZISAUN_POR_NIVEL['Nasional'])
+		self.assertNotIn('Assesor Partido', POZISAUN_POR_NIVEL['Munisipiu'])
+		self.assertLess(POZISAUN_LIST.index('Sekretaria'), POZISAUN_LIST.index('Assesor Partido'))
+		self.assertLess(POZISAUN_LIST.index('Assesor Partido'), POZISAUN_LIST.index('Membru'))
+
+	def test_kartaun_hatudu_assesor_partido(self):
+		a = Alokasaun.objects.create(membro=self.m2, nivel='Nasional', pozisaun='Assesor Partido', ativu='Sim', data_hahu=HOJE)
+		self.assertEqual(data_kartaun(self.m2, [a])['posisaun'], 'Assesor Partido')
+		self.login(roles.PRESIDENTE)
+		self.assertContains(self.client.get(reverse('membro-kartaun', args=[self.m2.hashed])), 'Assesor Partido')
+
+	def test_assesor_la_hetan_login(self):
+		from django.contrib.auth.models import User
+		from membro.akun import peran_login, sinkroniza_login
+		a = Alokasaun.objects.create(membro=self.m2, nivel='Nasional', pozisaun='Assesor Partido', ativu='Sim', data_hahu=HOJE)
+		self.assertIsNone(peran_login(a))
+		antes = User.objects.count()
+		sinkroniza_login(self.m2)
+		self.assertEqual(User.objects.count(), antes)
+
+	def test_assesor_hatudu_iha_lideransa_entidade_nasional(self):
+		Alokasaun.objects.create(membro=self.m2, nivel='Nasional', pozisaun='Assesor Partido', ativu='Sim', data_hahu=HOJE)
+		self.login(roles.PRESIDENTE)
+		r = self.client.get(reverse('entidade-nasional'))
+		self.assertEqual([a.pozisaun for a in r.context['lideransa']], ['Assesor Partido'])

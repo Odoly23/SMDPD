@@ -7,6 +7,7 @@ urlpatterns = [
 	path('search/', views.MembroSearch, name='membro-search'),
 	path('import/', views.MembroImport, name='membro-import'),
 	path('import/modelu/', views.MembroImportTemplate, name='membro-import-template'),
+	path('import/modelu.xlsx', views.MembroImportTemplateXlsx, name='membro-import-template-xlsx'),
 	path('aprovasaun/', views.AprovasaunList, name='aprovasaun-list'),
 	path('aprovasaun/bulk/', views.AprovasaunBulk, name='aprovasaun-bulk'),
 	path('aprovasaun/<str:hashid>/aprova/', views.AprovasaunAprova, name='aprovasaun-aprova'),
