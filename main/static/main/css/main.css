@@ -219,3 +219,23 @@ canvas { max-width: 100%; }
 .entidade-kabesalhu .logo-kode { width: 72px; height: 72px; display: flex; align-items: center; justify-content: center; border-radius: 50%; flex: 0 0 72px;
 	background: #04d419; border: 3px solid #f9d71c; color: #fff; font-size: 1rem; font-weight: 700; }
 .painel-entidade-kartu .logo-kode.kecil { font-size: .5rem; letter-spacing: -.02em; }
+
+/* ---- Painel Struktura: Periodu | Entidade | Grafik ---- */
+.srt-kartu { background: #fff; border-radius: 8px; box-shadow: 0 2px 12px rgba(40, 60, 90, .08); overflow: hidden; }
+.srt-kabesalhu { padding: 12px 16px; color: #fff; font-size: .72rem; font-weight: 700; letter-spacing: .06em; }
+.srt-kabesalhu small { font-weight: 400; letter-spacing: 0; opacity: .9; }
+.srt-abu { background: #6c7a89; }
+.srt-biru { background: #02b0ed; }
+.srt-isi { padding: 12px 14px; display: flex; flex-direction: column; gap: 8px; }
+.srt-item { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 11px 14px; border: 1px solid #edf0f3; border-radius: 6px;
+	color: #34495e; font-size: .78rem; text-decoration: none; background: #fff; transition: border-color .12s, background .12s; }
+.srt-item b { color: #222; font-size: .78rem; font-weight: 600; white-space: nowrap; }
+.srt-item:hover, .srt-item:focus, .srt-item.hover { border-color: #02b0ed; background: #f2fbff; text-decoration: none; color: #34495e; }
+.srt-item.ativu { border-color: #04d419; border-left: 4px solid #04d419; background: #f0fff2; font-weight: 700; }
+.srt-grafik-titulu { text-align: center; font-size: .78rem; font-weight: 700; color: #34495e; padding: 14px 10px 4px; }
+.srt-grafik-titulu small { font-weight: 400; font-size: .7rem; }
+.srt-grafik { overflow-x: auto; padding: 4px 10px 12px; }
+.srt-grafik-isi { position: relative; height: 380px; width: 100%; }
+.srt-nivel { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 8px; }
+.srt-nivel-item { display: flex; justify-content: space-between; padding: 9px 12px; border: 1px solid #edf0f3; border-radius: 6px; color: #34495e; font-size: .8rem; text-decoration: none; }
+.srt-nivel-item:hover { border-color: #04d419; text-decoration: none; color: #34495e; }

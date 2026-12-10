@@ -1,6 +1,8 @@
 from django.contrib import messages
 from django.core.paginator import Paginator
 from django.db.models import Count
+from django.db.models.functions import ExtractYear
+from django.urls import reverse
 from django.contrib.auth.decorators import login_required
 from django.http import Http404
 from django.shortcuts import render, redirect, get_object_or_404
@@ -17,24 +19,61 @@ from membro.akun import pode_kria_login, peran_login, sinkroniza_login
 from membro.utils import log_historia
 
 
+def _tinan_pilih(request):
+	"""Periodu ne'ebé hili: 'hotu' (default), 'laiha' (laiha data hakbit) ka tinan (int)."""
+	t = (request.GET.get('tinan') or 'hotu').lower()
+	if t in ('hotu', 'laiha'):
+		return t
+	return int(t) if t.isdigit() and 1950 <= int(t) <= timezone.now().year + 1 else 'hotu'
+
+
+def _periodu(qs, pilih):
+	"""Lista periodu (tinan tama PLP) ho total membru; 'Hotu' iha leten, 'Laiha data' iha kraik se iha."""
+	agora = timezone.now().year
+	por_tinan = {r['tinan']: r['n'] for r in qs.exclude(data_hakbit__isnull=True).order_by()
+		.values(tinan=ExtractYear('data_hakbit')).annotate(n=Count('id', distinct=True))}
+	laiha = qs.filter(data_hakbit__isnull=True).count()
+	inisiu = min([agora - 6] + [t for t in por_tinan if t])
+	rows = [{'key': 'hotu', 'label': 'Hotu', 'total': qs.count()}]
+	rows += [{'key': t, 'label': str(t), 'total': por_tinan.get(t, 0)} for t in range(agora, max(inisiu, agora - 14) - 1, -1)]
+	if laiha:
+		rows.append({'key': 'laiha', 'label': 'Laiha data', 'total': laiha})
+	for r in rows:
+		r['ativu'] = (r['key'] == pilih)
+	return rows
+
+
 @login_required
 @allowed_users(allowed_roles=roles.VIEW_ROLES)
 def StrukturaPainel(request):
-	"""Painel Struktura PLP: total membru ba entidade (Orgaun/Movimentu no Struktura) no ba nivel struktura."""
+	"""Painel Struktura PLP: periodu (tinan tama PLP) -> entidade (PLP Nasionál/Orgaun) ho grafik, no total ba nivel struktura."""
+	from main.views import entitas_ba           # import lokál: evita siklu ho main.views
 	group = c_user_group(request.user)
 	membros = membro_scope(request.user)
+	pilih = _tinan_pilih(request)
+	periodu = _periodu(membros, pilih)
+	periodu_qs = membros
+	if pilih == 'laiha':
+		periodu_qs = membros.filter(data_hakbit__isnull=True)
+	elif pilih != 'hotu':
+		periodu_qs = membros.filter(data_hakbit__year=pilih)
+	por_org = {r['organizasaun_id']: r['n'] for r in periodu_qs.filter(organizasaun__isnull=False).order_by().values('organizasaun_id').annotate(n=Count('id', distinct=True))}
+	entidade = []
+	for kode, org in entitas_ba(request.user, group):
+		if kode == 'nasional':
+			entidade.append({'naran': 'PLP Nasionál', 'total': periodu_qs.count(), 'url': reverse('entidade-nasional')})
+		else:
+			entidade.append({'naran': org.name, 'total': por_org.get(org.pk, 0), 'url': reverse('entidade-orgaun', args=[org.hashed])})
 	aloks = alokasaun_scope(request.user).filter(ativu='Sim')
 	total_org = membros.filter(organizasaun__isnull=False).distinct().count()
 	total_str = aloks.exclude(nivel='Organizasaun').values('membro_id').distinct().count()
-	por_org = {r['organizasaun_id']: r['n'] for r in membros.filter(organizasaun__isnull=False).order_by().values('organizasaun_id').annotate(n=Count('id', distinct=True))}
-	orgaun = [{'obj': o, 'total': por_org.get(o.pk, 0)} for o in Organizasaun.objects.filter(is_active=True)]
 	por_nivel = {r['nivel']: r['n'] for r in aloks.order_by().values('nivel').annotate(n=Count('membro_id', distinct=True))}
 	struktura = [{'slug': n.lower(), 'name': label, 'total': por_nivel.get(n, 0)} for n, label in NIVEL if n != 'Organizasaun']
-	page = Paginator(orgaun, 10).get_page(request.GET.get('page'))
 	context = {
-		'group': group, 'page': page, 'struktura': struktura, 'total_org': total_org, 'total_str': total_str,
-		'total_orgaun': sum(r['total'] for r in page.paginator.object_list), 'total_struktura': total_str,
-		'total_entidade': total_org + total_str, 'total_membru': membros.count(),
+		'group': group, 'struktura': struktura, 'total_org': total_org, 'total_str': total_str,
+		'total_struktura': total_str, 'total_entidade': total_org + total_str, 'total_membru': membros.count(),
+		'periodu': periodu, 'tinan_pilih': pilih, 'entidade': entidade, 'total_periodu': periodu_qs.count(),
+		'grafik_label': [e['naran'] for e in entidade], 'grafik_data': [e['total'] for e in entidade],
 		'can_add': group in roles.INPUT_ROLES,
 		'title': 'Painel Struktura', 'legend': 'Painel Struktura'
 	}

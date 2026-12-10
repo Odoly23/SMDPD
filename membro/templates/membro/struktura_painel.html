@@ -1,63 +1,61 @@
 {% extends "main/layout.html" %}
+{% load static %}
 {% block content %}
-<div class="card">
-	<div class="card-body text-center">
-		{% if can_add %}<a class="btn btn-sm btn-primary" href="{% url 'membro-add' %}"><i class="fa fa-users"></i> Rejistu</a>{% endif %}
-		<a class="btn btn-sm btn-info" href="{% url 'membro-list' %}"><i class="fa fa-users"></i> Lista Membru</a>
-		<a class="btn btn-sm btn-warning" href="{% url 'report-dash' %}"><i class="fa fa-bar-chart"></i> Relatoriu</a>
-	</div>
+<div class="text-right mb-2 no-print">
+	{% if can_add %}<a class="btn btn-sm btn-primary" href="{% url 'membro-add' %}"><i class="fa fa-users"></i> Rejistu</a>{% endif %}
+	<a class="btn btn-sm btn-info" href="{% url 'membro-list' %}"><i class="fa fa-users"></i> Lista Membru</a>
+	<a class="btn btn-sm btn-warning" href="{% url 'report-dash' %}"><i class="fa fa-bar-chart"></i> Relatoriu</a>
 </div>
 
-<div class="card">
-	<div class="card-header"><i class="fa fa-table"></i> Painel Struktura PLP</div>
-	<div class="card-body">
-		<div class="row">
-			<div class="col-lg-4 mb-3">
-				<h6 class="text-primary text-uppercase">Entidade</h6>
-				<table class="table table-sm table-bordered">
-					<thead class="thead-light"><tr><th>Naran</th><th class="text-right">Total</th></tr></thead>
-					<tbody>
-						<tr><td><a href="{% url 'struktura-list' 'organizasaun' %}">Orgaun/Movimentu</a></td><td class="text-right"><span class="badge badge-primary">{{ total_org }}</span></td></tr>
-						<tr><td><a href="{% url 'struktura-list' 'nasional' %}">Struktura</a></td><td class="text-right"><span class="badge badge-primary">{{ total_str }}</span></td></tr>
-						<tr class="font-weight-bold"><td>Total</td><td class="text-right">{{ total_entidade }}</td></tr>
-					</tbody>
-				</table>
-			</div>
-			<div class="col-lg-4 mb-3">
-				<h6 class="text-primary text-uppercase">Orgaun/Movimentu <small class="text-gray float-right">Pájina {{ page.number }} husi {{ page.paginator.num_pages }}</small></h6>
-				<table class="table table-sm table-bordered">
-					<thead class="thead-light"><tr><th>Naran</th><th class="text-right">Total</th></tr></thead>
-					<tbody>
-						{% for r in page %}
-						<tr><td><a href="{% url 'membro-list' %}?organizasaun={{ r.obj.pk }}">{{ r.obj.name }}</a></td><td class="text-right"><span class="badge badge-primary">{{ r.total }}</span></td></tr>
-						{% empty %}
-						<tr><td colspan="2" class="text-center text-gray">Seidauk iha orgaun/movimentu. Admin bele rejista iha Data Master.</td></tr>
-						{% endfor %}
-						<tr class="font-weight-bold"><td>Total</td><td class="text-right">{{ total_org }}</td></tr>
-					</tbody>
-				</table>
-				{% if page.paginator.num_pages > 1 %}
-				<nav aria-label="Pájina"><ul class="pagination pagination-sm justify-content-center">
-					{% if page.has_previous %}<li class="page-item"><a class="page-link" href="?page={{ page.previous_page_number }}">&laquo;</a></li>{% endif %}
-					{% for n in page.paginator.page_range %}<li class="page-item{% if n == page.number %} active{% endif %}"><a class="page-link" href="?page={{ n }}">{{ n }}</a></li>{% endfor %}
-					{% if page.has_next %}<li class="page-item"><a class="page-link" href="?page={{ page.next_page_number }}">&raquo;</a></li>{% endif %}
-				</ul></nav>
-				{% endif %}
-			</div>
-			<div class="col-lg-4 mb-3">
-				<h6 class="text-primary text-uppercase">Struktura</h6>
-				<table class="table table-sm table-bordered">
-					<thead class="thead-light"><tr><th>Naran</th><th class="text-right">Total</th></tr></thead>
-					<tbody>
-						{% for r in struktura %}
-						<tr><td><a href="{% url 'struktura-list' r.slug %}">{{ r.name }}</a></td><td class="text-right"><span class="badge badge-primary">{{ r.total }}</span></td></tr>
-						{% endfor %}
-						<tr class="font-weight-bold"><td>Total</td><td class="text-right">{{ total_struktura }}</td></tr>
-					</tbody>
-				</table>
+<div class="row">
+	<div class="col-lg-3 col-md-6 mb-3">
+		<div class="srt-kartu">
+			<div class="srt-kabesalhu srt-abu">PERIODU <small>(tinan tama PLP)</small></div>
+			<div class="srt-isi">
+				{% for p in periodu %}
+				<a class="srt-item{% if p.ativu %} ativu{% endif %}" href="?tinan={{ p.key }}"{% if p.ativu %} aria-current="true"{% endif %}><span>{{ p.label }}</span><b>{{ p.total }}</b></a>
+				{% endfor %}
 			</div>
 		</div>
-		<div class="alert alert-success mb-0"><strong>Total Membru:</strong> <span class="h5">{{ total_membru }}</span></div>
+	</div>
+	<div class="col-lg-3 col-md-6 mb-3">
+		<div class="srt-kartu">
+			<div class="srt-kabesalhu srt-biru">ESTRUKTURA / ORGAUN</div>
+			<div class="srt-isi" id="srt_lista">
+				{% for e in entidade %}
+				<a class="srt-item" href="{{ e.url }}" data-idx="{{ forloop.counter0 }}"><span>{{ e.naran }}</span><b>{{ e.total }}</b></a>
+				{% empty %}
+				<div class="text-center text-gray small py-3">Laiha entidade ba ita-boot nia peran.</div>
+				{% endfor %}
+			</div>
+		</div>
+	</div>
+	<div class="col-lg-6 mb-3">
+		<div class="srt-kartu h-100">
+			<div class="srt-grafik-titulu">Total Membru por Entidade
+				<small class="d-block text-gray">{% if tinan_pilih == 'hotu' %}Periodu hotu{% elif tinan_pilih == 'laiha' %}Laiha data hakbit{% else %}Tinan {{ tinan_pilih }}{% endif %} &middot; {{ total_periodu }} membru</small>
+			</div>
+			<div class="srt-grafik"><div class="srt-grafik-isi" id="srt_isi"><canvas id="srt_grafik" role="img" aria-label="Total membru por entidade"></canvas></div></div>
+		</div>
 	</div>
 </div>
+{{ grafik_label|json_script:"srt-label" }}
+{{ grafik_data|json_script:"srt-data" }}
+
+<div class="card">
+	<div class="card-header"><i class="fa fa-sitemap"></i> Pozisaun iha struktura PLP</div>
+	<div class="card-body">
+		<div class="srt-nivel">
+			{% for r in struktura %}
+			<a class="srt-nivel-item" href="{% url 'struktura-list' r.slug %}"><span>{{ r.name }}</span><b>{{ r.total }}</b></a>
+			{% endfor %}
+			<a class="srt-nivel-item" href="{% url 'struktura-list' 'organizasaun' %}"><span>Orgaun/Movimentu</span><b>{{ total_org }}</b></a>
+		</div>
+		<div class="alert alert-success mt-3 mb-0 py-2"><strong>Total Membru:</strong> <span class="h5">{{ total_membru }}</span></div>
+	</div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script src="{% static 'main/js_custom/Chart.min.js' %}"></script>
+<script src="{% static 'main/js_custom/painel_struktura.js' %}"></script>
 {% endblock %}

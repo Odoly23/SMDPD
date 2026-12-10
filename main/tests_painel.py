@@ -586,3 +586,78 @@ class AssesorPartidoTests(BaseData):
 		self.login(roles.PRESIDENTE)
 		r = self.client.get(reverse('entidade-nasional'))
 		self.assertEqual([a.pozisaun for a in r.context['lideransa']], ['Assesor Partido'])
+
+
+class PainelStrukturaTests(BaseData):
+	"""Painel Struktura: Periodu (tinan tama PLP) | Estrutura/Orgaun | Grafik."""
+
+	@classmethod
+	def setUpTestData(cls):
+		super().setUpTestData()
+		cls.m1.data_hakbit = datetime.date(2026, 1, 1); cls.m1.save()            # m1: orgaun OJP, Dili
+		cls.m2.data_hakbit = datetime.date(2025, 6, 1); cls.m2.save()            # m2: laiha orgaun, Baucau
+		cls.m3 = cls.buat('Sein Data', 'E-0003', cls.mun1, cls.post1, cls.vil1, cls.ald1, org=cls.org)   # laiha data hakbit
+
+	def get(self, role, **params):
+		self.login(role)
+		r = self.client.get(reverse('struktura-painel'), params)
+		self.assertEqual(r.status_code, 200)
+		return r
+
+	def test_periodu_hotu_default(self):
+		c = self.get(roles.PRESIDENTE).context
+		self.assertEqual(c['tinan_pilih'], 'hotu')
+		por = {p['label']: p for p in c['periodu']}
+		self.assertEqual(c['periodu'][0]['label'], 'Hotu')
+		self.assertEqual((por['Hotu']['total'], por['2026']['total'], por['2025']['total'], por['Laiha data']['total']), (3, 1, 1, 1))
+		self.assertTrue(por['Hotu']['ativu'])
+		anos = [int(p['label']) for p in c['periodu'] if p['label'].isdigit()]
+		self.assertEqual(anos, sorted(anos, reverse=True))
+		self.assertEqual(anos[0], timezone.now().year)
+		self.assertGreaterEqual(len(anos), 7)
+
+	def test_entidade_no_grafik_tuir_periodu(self):
+		por = lambda c: dict(zip(c['grafik_label'], c['grafik_data']))
+		c = self.get(roles.PRESIDENTE).context
+		self.assertEqual(por(c)['PLP Nasionál'], 3)
+		self.assertEqual(por(c)['Organizasaun Juventude'], 2)
+		c = self.get(roles.PRESIDENTE, tinan='2026').context
+		self.assertEqual((por(c)['PLP Nasionál'], por(c)['Organizasaun Juventude'], por(c)['Organizasaun Feto']), (1, 1, 0))
+		self.assertEqual(c['total_periodu'], 1)
+		self.assertTrue(next(p for p in c['periodu'] if p['label'] == '2026')['ativu'])
+		c = self.get(roles.PRESIDENTE, tinan='laiha').context
+		self.assertEqual((por(c)['PLP Nasionál'], por(c)['Organizasaun Juventude']), (1, 1))
+		self.assertEqual([e['total'] for e in c['entidade']], c['grafik_data'])
+
+	def test_tinan_la_validu(self):
+		for v in ('abc', '1', '99999', "2026'--", ''):
+			self.assertEqual(self.get(roles.PRESIDENTE, tinan=v).context['tinan_pilih'], 'hotu', v)
+
+	def test_lista_no_ligasaun(self):
+		r = self.get(roles.PRESIDENTE)
+		self.assertContains(r, reverse('entidade-nasional'))
+		self.assertContains(r, reverse('entidade-orgaun', args=[self.org.hashed]))
+		self.assertContains(r, 'href="?tinan=2025"')
+		self.assertContains(r, 'Total Membru por Entidade')
+		self.assertContains(r, 'srt_grafik')
+
+	def test_tuir_peran(self):
+		c = self.get(roles.KOORD_SUKU).context                   # suku Comoro: m1 + m3
+		por = dict(zip(c['grafik_label'], c['grafik_data']))
+		self.assertEqual((por['PLP Nasionál'], c['periodu'][0]['total']), (2, 2))
+		c = self.get(roles.PRES_ORG).context
+		self.assertEqual(c['grafik_label'], ['Organizasaun Juventude'])
+		self.assertEqual(c['grafik_data'], [2])
+		self.assertEqual([p['total'] for p in c['periodu'] if p['label'] == 'Hotu'], [2])
+		c = self.get(roles.PRES_DEP).context
+		self.assertEqual(c['grafik_label'], ['PLP Nasionál'])
+
+	def test_naran_orgaun_la_bele_sai_script(self):
+		self.org.name = '</script><script>alert(1)</script>'
+		self.org.save()
+		html = self.get(roles.PRESIDENTE).content.decode('utf-8')
+		self.assertNotIn('</script><script>alert(1)</script>', html)
+
+	def test_admin_la_bele(self):
+		self.login(roles.ADMIN)
+		self.assertEqual(self.client.get(reverse('struktura-painel')).status_code, 403)
