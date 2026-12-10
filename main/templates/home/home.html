@@ -58,10 +58,10 @@
 		<h3 class="painel-grafik-titulu text-center">{{ grafik_titulu }}</h3>
 		<form class="painel-tinan no-print" method="get" action="{% url 'home' %}">
 			<label for="p_tinan">Tinan</label>
-			<select id="p_tinan" name="tinan" class="form-control form-control-sm" onchange="this.form.submit()">
+			<select id="p_tinan" name="tinan" class="form-control form-control-sm" data-autosubmit>
 				{% for t in tinan_lista %}<option value="{{ t }}"{% if t == tinan %} selected{% endif %}>{{ t }}</option>{% endfor %}
 			</select>
-			<select name="mode" class="form-control form-control-sm" onchange="this.form.submit()" aria-label="Tipu data">
+			<select name="mode" class="form-control form-control-sm" data-autosubmit aria-label="Tipu data">
 				<option value="hotu"{% if mode != 'foun' %} selected{% endif %}>Membru ativu to'o tinan ne'e</option>
 				<option value="foun"{% if mode == 'foun' %} selected{% endif %}>Membru foun iha tinan ne'e</option>
 			</select>

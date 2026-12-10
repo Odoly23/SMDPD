@@ -24,6 +24,12 @@ def _hash_kode(kode):
 	return hash_id('rekupera:' + kode.strip().upper().replace('-', ''))
 
 
+def _qr_svg(uri):
+	"""QR code (SVG inline, kria iha servidór: segredu la sai ba servisu externu)."""
+	import segno
+	return segno.make(uri, error='m').svg_inline(scale=5, border=2, dark='#000000', light='#ffffff', title='QR code 2FA')
+
+
 def _kodes_foun(user):
 	"""Hamoos kódigu rekuperasaun antigu no kria foun (return lista testu klaru, hatudu dala ida deit)."""
 	KodeRekupera.objects.filter(user=user).delete()
@@ -71,6 +77,8 @@ def login_2fa(request):
 			request.session.pop('pre2fa', None)
 			hamoos_gagal(user.username, request)
 			login(request, user, backend=pre['backend'])
+			if pre.get('publiku'):
+				request.session.set_expiry(0)
 			if not url_has_allowed_host_and_scheme(destinu, allowed_hosts={request.get_host()}, require_https=request.is_secure()):
 				destinu = '/'
 			return redirect(destinu)
@@ -120,7 +128,8 @@ def seguransa_2fa(request):
 	if not (t and t.aktivu):
 		if not t:
 			t = Totp.objects.create(user=user, secret=totp.gera_secret())
-		context.update({'secret': totp.formata(t.secret), 'uri': totp.uri(t.secret, user.username)})
+		uri = totp.uri(t.secret, user.username)
+		context.update({'secret': totp.formata(t.secret), 'uri': uri, 'qr_svg': _qr_svg(uri)})
 	return render(request, 'seguransa/2fa.html', context)
 
 

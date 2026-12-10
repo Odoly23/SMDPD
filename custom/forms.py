@@ -133,6 +133,12 @@ class OrganizasaunForm(CodeNameForm):
 		model = Organizasaun
 		fields = ['code', 'name', 'titulu', 'sede', 'logo', 'is_active']
 
+	def clean_logo(self):
+		from django.core.files.uploadedfile import UploadedFile
+		from config.upload_utils import proses_upload
+		f = self.cleaned_data.get('logo')
+		return proses_upload(f, 800) if isinstance(f, UploadedFile) else f
+
 
 class LogoOrgaunForm(forms.ModelForm):
 	"""Presidente orgaun/movimentu troka logo rasik: JPG/PNG deit (formatu loos iha konteúdu, la deit naran file), maks. 2 MB."""
@@ -142,17 +148,8 @@ class LogoOrgaunForm(forms.ModelForm):
 		fields = ['logo']
 
 	def clean_logo(self):
-		from PIL import Image
+		from config.upload_utils import proses_upload
 		f = self.cleaned_data.get('logo')
 		if not f or f is False or not hasattr(f, 'read'):
 			raise forms.ValidationError('Hili file logo (JPG ka PNG).')
-		try:
-			f.seek(0)
-			with Image.open(f) as im:
-				formatu = im.format
-			f.seek(0)
-		except Exception:
-			raise forms.ValidationError("File la'ós imajen JPG/PNG ne'ebé validu.")
-		if formatu not in ('JPEG', 'PNG'):
-			raise forms.ValidationError('Logo tenke JPG ka PNG.')
-		return f
+		return proses_upload(f, 800)

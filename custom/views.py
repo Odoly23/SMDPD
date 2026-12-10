@@ -5,6 +5,7 @@ from django.http import Http404, HttpResponse
 from django.shortcuts import render, redirect, get_object_or_404
 from django.views.decorators.http import require_POST
 from config import roles
+from config.audit import rai_audit
 from config.decorators import allowed_users
 from config.user_utils import c_user_group
 from custom.forms import MunicipalityForm, PostForm, VillageForm, AldeiaForm, DepartamentuForm, OrganizasaunForm
@@ -91,7 +92,8 @@ def _master_form(request, tipu, instance=None):
 	if request.method == 'POST':
 		form = cfg['form'](request.POST, request.FILES, instance=instance)
 		if form.is_valid():
-			form.save()
+			obj = form.save()
+			rai_audit(request, f'Master {tipu}'[:40], f'{"Edita" if instance else "Aumenta"}: {obj}'[:240])
 			messages.success(request, 'Rai ho Susesu!.')
 			return redirect('master-list', tipu)
 	else:
@@ -124,7 +126,9 @@ def MasterUpdate(request, tipu, pk):
 def MasterDel(request, tipu, pk):
 	obj = get_object_or_404(_master(tipu)['model'], pk=pk)
 	try:
+		naran = str(obj)
 		obj.delete()
+		rai_audit(request, f'Master {tipu}'[:40], f'Hamoos: {naran}'[:240])
 		messages.warning(request, 'Hamoos ho Susesu!.')
 	except ProtectedError:
 		messages.error(request, 'La bele hamoos: iha data seluk ne\'ebé uza ona.')
@@ -168,5 +172,6 @@ def WilayahImport(request):
 		elif verifika:
 			messages.success(request, 'Verifikasaun OK (la rai). Hasai tanda "Verifika deit" atu rai.')
 		else:
+			rai_audit(request, 'Importa Wilayah', arkivu.name[:80], r['mun'] + r['postu'] + r['suku'] + r['aldeia'])
 			messages.success(request, 'Wilayah importa ho susesu.')
 	return render(request, 'custom/wilayah_import.html', context)

@@ -9,6 +9,7 @@ from config import roles
 from config.decorators import allowed_users
 from config.user_utils import c_user_group
 from custom.wilayah_import import FileLaLoos
+from config.audit import rai_audit
 from membro import importa
 from membro.importa import KOLUNA, OBRIGATORIU, MAX_ROWS
 
@@ -76,6 +77,7 @@ def MembroImport(request):
 			messages.success(request, f'Verifikasaun OK: {len(linhas)} linha loos. Hasai tanda "Verifika deit" atu rai.')
 		else:
 			total = importa.simpan(forms, request.user, fonte)
+			rai_audit(request, 'Importa Membru', f'{fonte}: {arkivu.name[:80]}', total)
 			messages.success(request, f'{total} membru importa ho susesu. Hein aprovasaun.')
 			return redirect('membro-list')
 	return render(request, 'membro/import.html', context)

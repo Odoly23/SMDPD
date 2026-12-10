@@ -44,26 +44,43 @@ def rai_log(request, username, hasil, user=None):
 		user_agent=((request.META.get('HTTP_USER_AGENT', '') if request else '') or '')[:200], hasil=hasil)
 
 
-def bloku(username, request):
+def xave_ip(ip):
+	return f'ip:{ip or "-"}'
+
+
+def _aktivu(xave):
 	from config.models import LoginTentativa
-	t = LoginTentativa.objects.filter(xave=xave(username, ip_husi(request))).first()
+	t = LoginTentativa.objects.filter(xave=xave).first()
 	return bool(t and t.bloku_to and t.bloku_to > timezone.now())
 
 
-def hatama_gagal(username, request):
-	"""Soma tentativa sala; se to'o limite -> bloku. Return se agora bloku."""
+def bloku(username, request):
+	"""Bloku se kombinasaun username+IP ka IP rasik (hotu username) to'o limite tentativa sala."""
+	ip = ip_husi(request)
+	return _aktivu(xave(username, ip)) or _aktivu(xave_ip(ip))
+
+
+def _soma(chave, maksimu):
 	from config.models import LoginTentativa
 	agora = timezone.now()
 	with transaction.atomic():
-		t, _ = LoginTentativa.objects.select_for_update().get_or_create(xave=xave(username, ip_husi(request)), defaults={'ikus': agora})
+		t, _ = LoginTentativa.objects.select_for_update().get_or_create(xave=chave, defaults={'ikus': agora})
 		if agora - t.ikus > LAIRAN or (t.bloku_to and t.bloku_to <= agora):
 			t.gagal, t.bloku_to = 0, None
 		t.gagal += 1
 		t.ikus = agora
-		if t.gagal >= MAXIMU:
+		if t.gagal >= maksimu:
 			t.bloku_to = agora + LAIRAN
 		t.save()
-	return t.gagal >= MAXIMU
+	return t.gagal >= maksimu
+
+
+def hatama_gagal(username, request):
+	"""Soma tentativa sala ba username+IP (5) no ba IP (LOGIN_MAKSIMU_IP, defeitu 30); retorna se agora bloku."""
+	ip = ip_husi(request)
+	bloku_user = _soma(xave(username, ip), MAXIMU)
+	bloku_ip = _soma(xave_ip(ip), getattr(settings, 'LOGIN_MAKSIMU_IP', 30)) if ip else False
+	return bloku_user or bloku_ip
 
 
 def hamoos_gagal(username, request):
@@ -80,6 +97,9 @@ def _gagal(sender, credentials=None, request=None, **kw):
 
 @receiver(user_logged_in)
 def _susesu(sender, request=None, user=None, **kw):
+	if request is not None and hasattr(request, 'session'):
+		from config.sesaun import komesa_sesaun
+		komesa_sesaun(request)
 	hamoos_gagal(getattr(user, 'username', ''), request)
 	rai_log(request, getattr(user, 'username', ''), 'Susesu', user=user)
 

@@ -1,5 +1,14 @@
 /* UX umum SPBD-PLP: modal konfirmasaun, alerta otomátiku, botaun fila ba leten, proteje submit dala rua. */
 $(function () {
+	// 0) Handler jenériku (CSP la permite script/handler inline): data-print, data-autosubmit, data-check-all, data-pilih-radio
+	$(document).on('click', '[data-print]', function () { window.print(); });
+	$(document).on('change', '[data-autosubmit]', function () {
+		var f = this.form;
+		if (f) { if (f.requestSubmit) { f.requestSubmit(); } else { f.submit(); } }
+	});
+	$(document).on('change', '[data-check-all]', function () { $('input[name="' + $(this).data('check-all') + '"]').prop('checked', this.checked); });
+	$(document).on('click', '[data-pilih-radio]', function () { $('input[type=radio][value="' + $(this).data('pilih-radio') + '"]').prop('checked', true); });
+
 	// 1) Konfirmasaun ho modal Bootstrap (form[data-confirm])
 	var $modal = $('#modal-konfirma'), pendente = null;
 	$(document).on('submit', 'form[data-confirm]', function (e) {

@@ -160,6 +160,12 @@ class MembroForm(ChainMixin, forms.ModelForm):
 			self.initial[name] = pk
 			self.fields[name].disabled = True
 
+	def clean_image(self):
+		from django.core.files.uploadedfile import UploadedFile
+		from config.upload_utils import proses_upload
+		f = self.cleaned_data.get('image')
+		return proses_upload(f, 1600) if isinstance(f, UploadedFile) else f
+
 	def clean_nome(self):
 		return ' '.join(self.cleaned_data['nome'].split())
 

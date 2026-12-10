@@ -1,11 +1,5 @@
 {% extends "main/form.html" %}
+{% load static %}
 {% block form_scripts %}
-<script>
-	function alvu() {
-		var a = ($('#id_audiens').val() || '').toLowerCase();
-		$('.alvu-munisipiu, .alvu-organizasaun, .alvu-departamentu').hide();
-		if (a !== 'hotu') { $('.alvu-' + a).show(); }
-	}
-	$('#id_audiens').on('change', alvu); alvu();
-</script>
+<script src="{% static 'main/js_custom/anunsiu_form.js' %}"></script>
 {% endblock %}

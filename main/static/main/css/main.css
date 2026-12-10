@@ -239,3 +239,4 @@ canvas { max-width: 100%; }
 .srt-nivel { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 8px; }
 .srt-nivel-item { display: flex; justify-content: space-between; padding: 9px 12px; border: 1px solid #edf0f3; border-radius: 6px; color: #34495e; font-size: .8rem; text-decoration: none; }
 .srt-nivel-item:hover { border-color: #04d419; text-decoration: none; color: #34495e; }
+.qr-2fa svg { width: 190px; height: 190px; border: 1px solid #ddd; border-radius: 4px; display: block; }

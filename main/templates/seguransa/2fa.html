@@ -8,7 +8,7 @@
 				{% if kodes %}
 					<div class="alert alert-warning p-2"><i class="fa fa-exclamation-triangle"></i> Rai kódigu rekuperasaun ne'e agora. <strong>Sei la hatudu fali.</strong> Kódigu ida bele uza dala ida deit se perde telemovel.</div>
 					<div class="row kodes-rekupera">{% for k in kodes %}<div class="col-6 col-md-3 mb-2"><code class="kredensial">{{ k }}</code></div>{% endfor %}</div>
-					<button class="btn btn-outline-secondary mt-2 no-print" type="button" onclick="window.print()"><i class="fa fa-print"></i> Imprime</button>
+					<button class="btn btn-outline-secondary mt-2 no-print" type="button" data-print><i class="fa fa-print"></i> Imprime</button>
 					<a class="btn btn-primary mt-2 no-print" href="{% url 'seguransa-2fa' %}">Remata <i class="fa fa-check"></i></a>
 				{% elif aktivu %}
 					<p><span class="badge badge-ativu">2FA ativu</span> Login presiza password no kódigu husi aplikasaun authenticator. Kódigu rekuperasaun sira: <strong>{{ n_rekupera }}</strong> hela.</p>
@@ -27,7 +27,9 @@
 				{% else %}
 					<ol>
 						<li>Instala aplikasaun authenticator (Google Authenticator, Microsoft Authenticator, Authy, FreeOTP...).</li>
-						<li>Tau <em>entrada manuál</em> ho xave ne'e (tipu <em>tuir tempu</em>):
+						<li>Eskaneia <strong>QR code</strong> ne'e ho aplikasaun:
+							<div class="my-2 qr-2fa">{{ qr_svg|safe }}</div></li>
+						<li>Ka tau <em>entrada manuál</em> ho xave ne'e (tipu <em>tuir tempu</em>):
 							<div class="my-2"><code class="kredensial">{{ secret }}</code></div>
 							<small class="text-gray">ka loke: <a href="{{ uri }}">{{ uri|truncatechars:60 }}</a></small></li>
 						<li>Hakerek kódigu 6 dígitu ne'ebé aplikasaun hatudu:</li>

@@ -6,7 +6,7 @@
 {% block content %}
 <form method="get" class="form-inline mb-3 no-print">
 	<label class="mr-2">Tinan:</label>
-	<select class="form-control form-control-sm" name="tinan" onchange="this.form.submit()">{% for t in tinans %}<option value="{{ t }}"{% if t == tinan %} selected{% endif %}>{{ t }}</option>{% endfor %}</select>
+	<select class="form-control form-control-sm" name="tinan" data-autosubmit>{% for t in tinans %}<option value="{{ t }}"{% if t == tinan %} selected{% endif %}>{{ t }}</option>{% endfor %}</select>
 </form>
 <div class="row text-center">
 	<div class="col-6 col-md-3"><div class="card h-100"><div class="card-body"><span class="stat-label">Total rekolla</span><h4 class="stat-number">USD {{ total|floatformat:2 }}</h4></div></div></div>

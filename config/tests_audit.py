@@ -17,7 +17,7 @@ from membro.models import Membro
 
 PASS = 'x-Senha-123'
 XSS = '<script>alert(1)</script>'
-LIBRE = {'login', 'login-2fa', 'media-publiku'}          # públiku: login no logo orgaun (/media/; fotu membru la iha iha ne'e)
+LIBRE = {'login', 'login-2fa', 'media-publiku', 'healthz', 'security-txt'}          # públiku: login no logo orgaun (/media/; fotu membru la iha iha ne'e)
 
 
 def hatama_url():

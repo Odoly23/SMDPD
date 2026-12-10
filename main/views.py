@@ -11,6 +11,7 @@ from django.contrib import messages
 from django.views.decorators.http import require_POST
 from config.decorators import allowed_users
 from config import roles
+from config.audit import rai_audit
 from django.utils import timezone
 from anunsiu.utils import anunsiu_ba
 from eventu.utils import eventu_ba
@@ -168,6 +169,30 @@ def home(request):
 	return render(request, 'home/home.html', context)
 
 
+def healthz(request):
+	"""Pájina saúde ba monitoring (uptime): 200 se database OK, 503 se la. La fo informasaun seluk."""
+	from django.db import connection
+	from django.http import JsonResponse
+	try:
+		with connection.cursor() as c:
+			c.execute('SELECT 1')
+			c.fetchone()
+	except Exception:
+		return JsonResponse({'status': 'erru'}, status=503)
+	return JsonResponse({'status': 'ok'})
+
+
+def security_txt(request):
+	"""/.well-known/security.txt (RFC 9116): ba peskizadór seguransa relata vulnerabilidade. Aktiva se SECURITY_CONTACT define."""
+	from django.conf import settings
+	from django.http import HttpResponse
+	if not settings.SECURITY_CONTACT:
+		raise Http404
+	expira = (timezone.now() + timezone.timedelta(days=365)).strftime('%Y-%m-%dT%H:%M:%SZ')
+	contact = settings.SECURITY_CONTACT if ':' in settings.SECURITY_CONTACT else 'mailto:' + settings.SECURITY_CONTACT
+	return HttpResponse(f'Contact: {contact}\nExpires: {expira}\nPreferred-Languages: tet, pt, en, id\n', content_type='text/plain; charset=utf-8')
+
+
 class LoginTap(auth_views.LoginView):
 	"""Login ho limitasaun tentativa sala (5 dala / 10 minutu) no 2FA (se uzuáriu aktiva ona)."""
 	template_name = 'home/login.html'
@@ -188,9 +213,12 @@ class LoginTap(auth_views.LoginView):
 		if Totp.objects.filter(user=user, aktivu=True).exists():
 			self.request.session['pre2fa'] = {
 				'uid': user.pk, 'backend': getattr(user, 'backend', 'django.contrib.auth.backends.ModelBackend'),
-				'next': self.get_success_url(), 'ts': time.time()}
+				'next': self.get_success_url(), 'ts': time.time(), 'publiku': self.request.POST.get('publiku') == 'on'}
 			return redirect('login-2fa')
-		return super().form_valid(form)
+		resposta = super().form_valid(form)
+		if self.request.POST.get('publiku') == 'on':
+			self.request.session.set_expiry(0)             # komputadór públiku: sesaun mate bainhira taka browser
+		return resposta
 
 
 class PasswordTroka(auth_views.PasswordChangeView):
@@ -199,7 +227,7 @@ class PasswordTroka(auth_views.PasswordChangeView):
 
 	def form_valid(self, form):
 		from user.models import UserScope
-		UserScope.objects.filter(user=self.request.user).update(troka_password=False)
+		UserScope.objects.filter(user=self.request.user).update(troka_password=False, password_troka_iha=timezone.now())
 		return super().form_valid(form)
 
 	def get_context_data(self, **kwargs):
@@ -289,6 +317,7 @@ def LogoOrgaun(request, hashid):
 			org.logo = None
 			org.save(update_fields=['logo'])
 			org.logo.storage.delete(antigu)
+			rai_audit(request, 'Hamoos Logo', org.name)
 			messages.success(request, 'Logo hamoos ona.')
 		return redirect(url)
 	form = LogoOrgaunForm(request.POST, request.FILES, instance=org)
@@ -296,6 +325,7 @@ def LogoOrgaun(request, hashid):
 		form.save()
 		if antigu and antigu != org.logo.name:
 			org.logo.storage.delete(antigu)             # la husik file antigu
+		rai_audit(request, 'Troka Logo', org.name)
 		messages.success(request, 'Logo orgaun atualiza ona.')
 	else:
 		messages.error(request, ' '.join(e for errs in form.errors.values() for e in errs))

@@ -1,5 +1,6 @@
 from django.contrib.auth.models import User
 from django.db import models
+from config.kripto import SegredoField
 from config.utils import hash_id
 
 
@@ -46,7 +47,7 @@ class LoginTentativa(models.Model):
 class Totp(models.Model):
 	"""Autentikasaun rua faktór (TOTP RFC 6238) ba uzuáriu."""
 	user = models.OneToOneField(User, on_delete=models.CASCADE, related_name='totp')
-	secret = models.CharField(max_length=64)
+	secret = SegredoField(max_length=200)                  # enkriptadu iha database (config/kripto.py)
 	aktivu = models.BooleanField(default=False)
 	ultimu_step = models.BigIntegerField(default=0)      # proteje replay: kódigu ida uza dala ida deit
 	datetime = models.DateTimeField(auto_now=True)
@@ -57,3 +58,22 @@ class KodeRekupera(models.Model):
 	user = models.ForeignKey(User, on_delete=models.CASCADE, related_name='kode_rekupera')
 	hash = models.CharField(max_length=64)
 	usadu = models.BooleanField(default=False)
+
+
+class AuditLog(models.Model):
+	"""Auditoria asaun sensitivu: esporta dadus, imprime kartaun, importa, troka logo, reset konta... (ema ida halo saida, bainhira, husi ne'ebé)."""
+	user = models.ForeignKey(User, on_delete=models.SET_NULL, null=True, blank=True, related_name='+')
+	username = models.CharField(max_length=150, blank=True)
+	aksaun = models.CharField(max_length=40)
+	detallu = models.CharField(max_length=250, blank=True)
+	total = models.PositiveIntegerField(default=0)
+	ip = models.GenericIPAddressField(null=True, blank=True)
+	datetime = models.DateTimeField(auto_now_add=True)
+
+	class Meta:
+		ordering = ['-datetime', '-id']
+		indexes = [models.Index(fields=['user', 'aksaun', 'datetime'])]
+
+	def __str__(self):
+		template = '{0.datetime:%Y-%m-%d %H:%M} {0.username} {0.aksaun}'
+		return template.format(self)

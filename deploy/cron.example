@@ -1,0 +1,5 @@
+# /etc/cron.d/spbd-plp  (troka USER no dalan)
+# Backup loro-loron 02:30 (kopia enkriptadu), hamoos sesaun ne'ebé remata kada oras 03:10
+30 2 * * *  USER  BACKUP_PASSPHRASE_FILE=/etc/spbd/backup.pass BACKUP_DIR=/var/backups/spbd /opt/SMDPD/deploy/backup.sh >> /var/log/spbd-backup.log 2>&1
+10 3 * * *  USER  cd /opt/SMDPD && /opt/SMDPD/venv/bin/python manage.py clearsessions
+# PythonAnywhere: uza tab "Tasks" (Scheduled): 'cd ~/SMDPD && ~/.virtualenvs/spbd/bin/python manage.py clearsessions'

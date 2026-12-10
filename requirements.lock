@@ -1,0 +1,18 @@
+# Versi pinned (dari 'pip install -r requirements.txt' iha venv foun). Uza ba deploy produksaun: pip install -r requirements.lock
+# Atualiza: Dependabot PR ka regenera ho venv foun no 'pip freeze'.
+Django==5.2.20
+asgiref==3.13.0
+cffi==2.1.1
+crispy-bootstrap4==2026.2
+cryptography==51.0.1
+django-crispy-forms==2.7
+djangorestframework==3.18.3
+et_xmlfile==2.0.0
+gunicorn==27.0.1
+openpyxl==3.1.5
+pillow==13.0.0
+pycparser==3.12
+python-dotenv==1.2.4
+segno==1.6.6
+sqlparse==0.6.1
+whitenoise==6.12.0

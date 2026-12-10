@@ -21,8 +21,8 @@
 		<form method="post">{% csrf_token %}
 			<div class="mb-2 no-print">
 				<button class="btn btn-sm btn-primary" type="submit"><i class="fa fa-save"></i> Rai prezensa pájina ne'e</button>
-				<button class="btn btn-sm btn-outline-success" type="button" id="hotu-prezente">Tanda hotu Prezente</button>
-				<button class="btn btn-sm btn-outline-secondary" type="button" id="hotu-falta">Tanda hotu Falta</button>
+				<button class="btn btn-sm btn-outline-success" type="button" id="hotu-prezente" data-pilih-radio="Prezente">Tanda hotu Prezente</button>
+				<button class="btn btn-sm btn-outline-secondary" type="button" id="hotu-falta" data-pilih-radio="Falta">Tanda hotu Falta</button>
 				<span class="text-gray ml-2"><small>{{ page.paginator.count }} membru</small></span>
 			</div>
 			<div class="table-responsive">
@@ -52,8 +52,4 @@
 </div>
 {% endblock %}
 {% block scripts %}
-<script>
-	$('#hotu-prezente').on('click', function () { $('input[type=radio][value=Prezente]').prop('checked', true); });
-	$('#hotu-falta').on('click', function () { $('input[type=radio][value=Falta]').prop('checked', true); });
-</script>
 {% endblock %}

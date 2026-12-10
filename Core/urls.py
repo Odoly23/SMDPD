@@ -9,6 +9,14 @@ def media_publiku(request, path):
 	return serve(request, path, document_root=settings.MEDIA_ROOT)
 
 
+def admin_login_ba_sistema(request, extra_context=None):
+	"""Login admin Django la uza: hatama liu husi login sistema (lokdaun, 2FA, log, limite sesaun)."""
+	from django.contrib.auth.views import redirect_to_login
+	return redirect_to_login(request.GET.get('next') or '/' + settings.ADMIN_URL, settings.LOGIN_URL)
+
+
+admin.site.login = admin_login_ba_sistema
+
 handler403 = 'main.views.error_403'
 handler404 = 'main.views.error_404'
 handler500 = 'main.views.error_500'

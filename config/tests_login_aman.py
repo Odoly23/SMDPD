@@ -67,7 +67,7 @@ class LoginAmanTests(BaseData):
 	def test_lokdaun_rai_iha_database_no_log_bloku(self):
 		for _ in range(5):
 			self.login_post(roles.PRESIDENTE, 'sala')
-		t = LoginTentativa.objects.get()
+		t = LoginTentativa.objects.exclude(xave__startswith='ip:').get()      # kontador username+IP (kontador IP separadu)
 		self.assertEqual(t.gagal, 5)
 		self.assertGreater(t.bloku_to, timezone.now())
 		r = self.login_post(roles.PRESIDENTE)
@@ -79,7 +79,7 @@ class LoginAmanTests(BaseData):
 			self.login_post(roles.PRESIDENTE, 'sala')
 		LoginTentativa.objects.update(bloku_to=timezone.now() - timedelta(seconds=1), ikus=timezone.now() - timedelta(minutes=11))
 		self.assertEqual(self.login_post(roles.PRESIDENTE).status_code, 302)
-		self.assertFalse(LoginTentativa.objects.exists())
+		self.assertFalse(LoginTentativa.objects.exclude(xave__startswith='ip:').exists())      # kontador IP la hamoos (anti 'credential stuffing')
 
 	def test_lokdaun_ip_seluk_la_afeta(self):
 		for _ in range(5):
@@ -277,8 +277,9 @@ class LoginAmanTests(BaseData):
 		from django.conf import settings
 		self.assertTrue(settings.SESSION_COOKIE_HTTPONLY and settings.CSRF_COOKIE_HTTPONLY)
 		self.assertEqual((settings.SESSION_COOKIE_SAMESITE, settings.CSRF_COOKIE_SAMESITE), ('Lax', 'Lax'))
-		self.assertTrue(settings.SESSION_SAVE_EVERY_REQUEST and settings.SESSION_EXPIRE_AT_BROWSER_CLOSE)
+		self.assertTrue(settings.SESSION_SAVE_EVERY_REQUEST)
 		self.assertEqual(settings.SESSION_COOKIE_AGE, settings.SESSION_IDLE_MINUTES * 60)
+		self.assertLess(settings.CSRF_COOKIE_AGE, 24 * 3600 + 1)                     # CSRF la 1 tinan (defeitu Django)
 
 	# ───── Admin ─────
 	def test_admin_reset_password(self):

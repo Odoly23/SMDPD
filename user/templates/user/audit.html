@@ -1,0 +1,27 @@
+{% extends "main/layout.html" %}
+{% block content %}
+<div class="card">
+	<div class="card-header">{{ legend }} <small class="text-gray">· ema ida halo saida (esporta, imprime kartaun, importa, reset konta, data master)</small></div>
+	<div class="card-body">
+		<form method="get" class="form-row mb-3">
+			<div class="col-md-4 mb-2"><input type="text" class="form-control form-control-sm" name="q" value="{{ q }}" placeholder="Buka username, detallu ka IP"></div>
+			<div class="col-md-3 mb-2"><select class="form-control form-control-sm" name="aksaun"><option value="">Asaun hotu</option>{% for a in aksauns %}<option value="{{ a }}"{% if a == aksaun %} selected{% endif %}>{{ a }}</option>{% endfor %}</select></div>
+			<div class="col-md-2 mb-2"><button class="btn btn-sm btn-primary" type="submit"><i class="fa fa-search"></i> Buka</button></div>
+		</form>
+		<div class="table-responsive"><table class="table table-sm table-stack">
+			<thead><tr><th>Data</th><th>Uzuáriu</th><th>Asaun</th><th>Detallu</th><th>Total</th><th>IP</th></tr></thead>
+			<tbody>
+				{% for l in page %}<tr>
+					<td data-label="Data">{{ l.datetime|date:"d/m/Y H:i:s" }}</td><td data-label="Uzuáriu">{{ l.username|default:"-" }}</td>
+					<td data-label="Asaun"><span class="badge badge-{% if l.aksaun == 'Esporta bloku' %}rejeitadu{% else %}primary{% endif %}">{{ l.aksaun }}</span></td>
+					<td data-label="Detallu"><small>{{ l.detallu|truncatechars:90 }}</small></td><td data-label="Total">{{ l.total }}</td><td data-label="IP">{{ l.ip|default:"-" }}</td>
+				</tr>{% empty %}<tr><td colspan="6" class="text-center text-gray">Laiha rejistu.</td></tr>{% endfor %}
+			</tbody></table></div>
+		{% if page.paginator.num_pages > 1 %}<nav><ul class="pagination pagination-sm justify-content-center mb-0">
+			{% if page.has_previous %}<li class="page-item"><a class="page-link" href="?{{ qs }}{% if qs %}&{% endif %}page={{ page.previous_page_number }}">Antes</a></li>{% endif %}
+			<li class="page-item active"><span class="page-link">{{ page.number }} / {{ page.paginator.num_pages }}</span></li>
+			{% if page.has_next %}<li class="page-item"><a class="page-link" href="?{{ qs }}{% if qs %}&{% endif %}page={{ page.next_page_number }}">Tuir</a></li>{% endif %}
+		</ul></nav>{% endif %}
+	</div>
+</div>
+{% endblock %}

@@ -11,6 +11,7 @@ from django.shortcuts import render, redirect, get_object_or_404
 from django.urls import reverse
 from django.views.decorators.http import require_POST
 from config import roles
+from config.audit import bloku_esporta, rai_audit
 from config.decorators import allowed_users
 from config.user_utils import c_user_group, membro_scope
 from custom.models import Municipality, Organizasaun
@@ -41,6 +42,10 @@ def KuotaList(request):
 	if q:
 		qs = qs.filter(Q(membro__nome__icontains=q) | Q(membro__nu_eleitoral__icontains=q))
 	if request.GET.get('export') == 'csv':
+		bloku = bloku_esporta(request)
+		if bloku:
+			return bloku
+		rai_audit(request, 'Esporta CSV', f'Kuota {tinan}', qs.count())
 		response = HttpResponse(content_type='text/csv; charset=utf-8')
 		response['Content-Disposition'] = f'attachment; filename="kuota_{tinan}.csv"'
 		response.write('﻿')
@@ -131,6 +136,10 @@ def KuotaRezumu(request):
 		por_org.append({'naran': o.name, 'ativu': ativu, 'selu': selu['n'], 'total': selu['t'] or Decimal('0'), 'pct': round(100 * selu['n'] / ativu)})
 	seidauk = membros.exclude(pk__in=selu_ids).order_by('nome')
 	if request.GET.get('export') == 'csv':
+		bloku = bloku_esporta(request)
+		if bloku:
+			return bloku
+		rai_audit(request, 'Esporta CSV', f'Kuota seidauk selu {tinan}', seidauk.count())
 		response = HttpResponse(content_type='text/csv; charset=utf-8')
 		response['Content-Disposition'] = f'attachment; filename="kuota_seidauk_selu_{tinan}.csv"'
 		response.write('﻿')

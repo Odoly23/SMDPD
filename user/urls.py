@@ -8,4 +8,5 @@ urlpatterns = [
 	path('<int:pk>/reset/', views.UserResetPassword, name='user-reset'),
 	path('<int:pk>/reset-2fa/', views.UserReset2fa, name='user-reset-2fa'),
 	path('log/', views.UserLog, name='user-log'),
+	path('audit/', views.AuditList, name='user-audit'),
 ]

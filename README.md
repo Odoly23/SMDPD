@@ -80,7 +80,7 @@ Linha hotu tenke loos; se iha erru ida, laiha buat ida mak rai. Dadus pesoál me
 | Admin | **Reset password** (password temporáriu dala ida deit) no **Reset 2FA** ba uzuáriu ne'ebé perde telemovel; la bele reset ba an rasik |
 | Header/HTTPS | `X-Frame-Options`, `nosniff`, `Referrer-Policy`, `Permissions-Policy`, `Cache-Control: no-store` ba pájina privadu; iha produksaun: HTTPS redirect, HSTS, cookie `Secure`; URL admin Django bele muda |
 
-Aplikasaun *authenticator* ho kódigu manuál (la iha QR): tau xave ne'ebé hatudu iha pájina 2FA. Se uza proxy/nginx ho HTTPS, define `DJANGO_TRUST_PROXY=True` atu IP loos no HTTPS hetan rekoñese. Verifika konfigurasaun ho `DJANGO_DEBUG=False python manage.py check --deploy`.
+Aplikasaun *authenticator*: eskaneia **QR code** ka tau xave manuál iha pájina 2FA. Segredu 2FA rai **enkriptadu** iha database (`DJANGO_FIELD_KEY`). Se uza proxy/nginx ho HTTPS, define `DJANGO_TRUST_PROXY=True` atu IP loos no HTTPS hetan rekoñese. Verifika konfigurasaun ho `DJANGO_DEBUG=False python manage.py check --deploy`.
 
 ## Seguransa kódigu
 
@@ -149,7 +149,7 @@ Servidór Linux ho Python 3.11+ (testa ho 3.13). Passu sira:
 ```bash
 git clone https://github.com/Odoly23/SMDPD.git && cd SMDPD
 python -m venv venv && source venv/bin/activate
-pip install -r requirements.txt          # inklui gunicorn no whitenoise
+pip install -r requirements.lock          # versaun pinned (ka requirements.txt); inklui gunicorn no whitenoise
 cp .env.example .env                     # edita nilai sira iha okos
 ```
 
@@ -203,7 +203,8 @@ server {
 Nota importante:
 - **Backup**: kopia regular ba database (`db.sqlite3` ka MySQL), pasta `private_media/` (fotu membru, la públiku) no `media/` (logo orgaun). Teste restaura mós.
 - **Ho nginx fo `/media/` rasik** bele define `DJANGO_SERVE_MEDIA=False`. Fotu membru *la* iha `/media/`: hatudu de'it liu husi login no área uzuáriu.
-- Atualiza: `git pull && pip install -r requirements.txt && python manage.py migrate && python manage.py collectstatic --noinput`, depois restart servisu.
+- Atualiza: `git pull && pip install -r requirements.lock && python manage.py migrate && python manage.py collectstatic --noinput`, depois restart servisu.
+- **Backup enkriptadu** (database + fotu + logo): `deploy/backup.sh`, restaura ho `deploy/restore.sh`; cron + `clearsessions` iha `deploy/cron.example`. Seguransa kompletu (sesaun, cookie, CSP, auditoria, xave): `SECURITY.md`.
 - Ba MySQL: define `DB_ENGINE=mysql` no `DB_*`, instala `mysqlclient`.
 - Seguransa kompletu: `SECURITY.md`.
 

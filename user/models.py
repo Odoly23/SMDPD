@@ -15,6 +15,7 @@ class UserScope(models.Model):
 	organizasaun = models.ForeignKey(Organizasaun, on_delete=models.PROTECT, null=True, blank=True, verbose_name="Orgaun/Movimentu")
 
 	troka_password = models.BooleanField(default=False, verbose_name="Tenke troka password")
+	password_troka_iha = models.DateTimeField(null=True, blank=True, verbose_name="Password troka ikus")
 	membro = models.OneToOneField(Membro, on_delete=models.SET_NULL, null=True, blank=True, related_name='login', verbose_name="Membru")
 
 	def __str__(self):

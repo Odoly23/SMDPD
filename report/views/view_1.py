@@ -3,6 +3,7 @@ from django.contrib.auth.decorators import login_required
 from django.db.models import Count, Q
 from django.shortcuts import render
 from config import roles
+from config.audit import bloku_esporta, rai_audit
 from config.decorators import allowed_users
 from membro.models import NIVEL
 from config.user_utils import c_user_group, membro_scope, alokasaun_scope
@@ -97,6 +98,10 @@ def Rekursu(request):
 		qs = qs.filter(Q(nome__icontains=q) | Q(area_estudu__icontains=q) | Q(esperensia__icontains=q) | Q(kontribuisaun__icontains=q))
 	qs = qs.select_related('municipality', 'municipality_orijin').order_by(Lower('nome')).distinct()
 	if request.GET.get('export') == 'csv':
+		bloku = bloku_esporta(request)
+		if bloku:
+			return bloku
+		rai_audit(request, 'Esporta CSV', 'Rekursu intelektual', min(qs.count(), REKURSU_LIMITE))
 		response = HttpResponse(content_type='text/csv; charset=utf-8')
 		response['Content-Disposition'] = 'attachment; filename="rekursu_intelektual.csv"'
 		response.write('﻿')

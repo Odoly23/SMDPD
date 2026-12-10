@@ -17,6 +17,7 @@ from membro.forms import MembroForm
 from membro.models import Membro, Alokasaun
 from membro.akun import sinkroniza_login, desativa_login
 from membro.kartaun import data_kartaun
+from config.audit import bloku_esporta, rai_audit
 from membro.utils import snapshot, diff_snapshot, log_historia, apply_filters, export_csv
 from notif.utils import notif_aprovador
 
@@ -30,6 +31,10 @@ def MembroList(request):
 	objects = membro_scope(request.user).select_related('municipality', 'post', 'village', 'aldeia', 'organizasaun')
 	objects = apply_filters(objects, request.GET)
 	if request.GET.get('export') == 'csv':
+		bloku = bloku_esporta(request)
+		if bloku:
+			return bloku
+		rai_audit(request, 'Esporta CSV', 'Lista membru: ' + request.GET.urlencode(), objects.count())
 		return export_csv(objects)
 	page = Paginator(objects, POR_HALAMAN).get_page(request.GET.get('page'))
 	params = request.GET.copy()
@@ -181,6 +186,10 @@ def MembroKartaun(request, hashid):
 		'title': 'Kartaun Membru', 'legend': 'Kartaun Membru', **_kartaun_umum(), **data_kartaun(obj, alokasauns)
 	}
 	if request.GET.get('cetak'):
+		bloku = bloku_esporta(request)
+		if bloku:
+			return bloku
+		rai_audit(request, 'Imprime Kartaun', f'Membru {obj.pk}', 1)
 		return render(request, 'membro/kartaun_print.html', context)
 	return render(request, 'membro/kartaun.html', context)
 
@@ -218,6 +227,10 @@ def MembroKartaunHotu(request):
 		'qs': params.urlencode(), 'title': 'Imprime Kartaun Hotu', 'legend': 'Imprime Kartaun Hotu', **_kartaun_umum()
 	}
 	if request.GET.get('cetak'):
+		bloku = bloku_esporta(request)
+		if bloku:
+			return bloku
+		rai_audit(request, 'Imprime Kartaun', 'Hotu: ' + request.GET.urlencode(), len(membrus))
 		return render(request, 'membro/kartaun_hotu_print.html', context)
 	return render(request, 'membro/kartaun_hotu.html', context)
 

@@ -10,7 +10,7 @@
 					<div class="table-responsive">
 						<table class="table table-sm datatable" width="100%">
 							<thead>
-								<tr><th><input type="checkbox" id="check-all"></th><th>Nu.</th><th>Nu. Eleitoral</th><th>Naran</th><th>Sexu</th><th>Munisipiu</th><th>Suku</th><th>Aldeia</th><th>Data Input</th><th>#</th></tr>
+								<tr><th><input type="checkbox" id="check-all" data-check-all="hashid" aria-label="Hili hotu"></th><th>Nu.</th><th>Nu. Eleitoral</th><th>Naran</th><th>Sexu</th><th>Munisipiu</th><th>Suku</th><th>Aldeia</th><th>Data Input</th><th>#</th></tr>
 							</thead>
 							<tbody>
 								{% for obj in objects %}
@@ -37,5 +37,4 @@
 </div>
 {% endblock %}
 {% block scripts %}
-<script>$('#check-all').on('change', function () { $('input[name=hashid]').prop('checked', this.checked); });</script>
 {% endblock %}

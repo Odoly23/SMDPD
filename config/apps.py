@@ -6,4 +6,4 @@ class ConfigConfig(AppConfig):
 	name = 'config'
 
 	def ready(self):
-		from config import security  # noqa: F401
+		from config import security, checks  # noqa: F401

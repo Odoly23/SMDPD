@@ -52,6 +52,7 @@ MIDDLEWARE = [
 	'django.middleware.csrf.CsrfViewMiddleware',
 	'django.contrib.auth.middleware.AuthenticationMiddleware',
 	'django.contrib.messages.middleware.MessageMiddleware',
+	'config.sesaun.SesaunMiddleware',
 	'config.middleware.SeguransaMiddleware',
 	'django.middleware.clickjacking.XFrameOptionsMiddleware',
 ]
@@ -159,19 +160,41 @@ def _env_bool(nome, defeitu):
 	return os.environ.get(nome, str(defeitu)) == 'True'
 
 
-# Sesaun: sai automátiku bainhira la uza (minutu), no bainhira taka browser
-SESSION_IDLE_MINUTES = int(os.environ.get('SESSION_IDLE_MINUTES', '120'))
-SESSION_COOKIE_AGE = SESSION_IDLE_MINUTES * 60
+# ── Sesaun no cookie ──
+# Idle = sai automátiku bainhira la uza. Absolutu = sesaun nunka sei liu tempu ida ne'e (maske uza kontinua).
+# Peran sensitivu (Admin, Presidente, Sekretaria Nasionál) hetan limite kle'ur liu.
+SESSION_IDLE_MINUTES = int(os.environ.get('SESSION_IDLE_MINUTES', '60'))
+SESSION_IDLE_SENSITIVU_MINUTES = int(os.environ.get('SESSION_IDLE_SENSITIVU_MINUTES', '20'))
+SESSION_ABSOLUTU_ORA = int(os.environ.get('SESSION_ABSOLUTU_ORA', '12'))
+SESSION_ABSOLUTU_SENSITIVU_ORA = int(os.environ.get('SESSION_ABSOLUTU_SENSITIVU_ORA', '8'))
+SESSION_IKATAN_BROWSER = _env_bool('SESSION_IKATAN_BROWSER', True)       # sesaun ligadu ba tipu browser: sesaun hetan-sama la bele uza iha browser seluk
+SESSION_COOKIE_AGE = SESSION_IDLE_MINUTES * 60                           # umur cookie (Max-Age/Expires), renova bainhira uza
 SESSION_SAVE_EVERY_REQUEST = True
-SESSION_EXPIRE_AT_BROWSER_CLOSE = True
+SESSION_EXPIRE_AT_BROWSER_CLOSE = _env_bool('SESSION_TUTUP_BROWSER', False)
 SESSION_COOKIE_HTTPONLY = True
 SESSION_COOKIE_SAMESITE = 'Lax'
+CSRF_COOKIE_AGE = int(os.environ.get('CSRF_COOKIE_ORA', '12')) * 3600     # CSRF la 1 tinan (defeitu Django), maibé 12 oras
 CSRF_COOKIE_HTTPONLY = True
 CSRF_COOKIE_SAMESITE = 'Lax'
 X_FRAME_OPTIONS = 'DENY'
 SECURE_CONTENT_TYPE_NOSNIFF = True
 SECURE_REFERRER_POLICY = 'same-origin'
 SECURE_CROSS_ORIGIN_OPENER_POLICY = 'same-origin'
+
+# Password: troka obrigatóriu bainhira liu loron (0 = la uza). Sensitivu = Admin, Presidente, Sekretaria.
+PASSWORD_MAX_LORON = int(os.environ.get('PASSWORD_MAX_LORON', '180'))
+PASSWORD_MAX_SENSITIVU_LORON = int(os.environ.get('PASSWORD_MAX_SENSITIVU_LORON', '90'))
+# Limite tentativa sala husi IP ida (hotu username) iha 10 minutu: proteje husi 'credential stuffing'
+LOGIN_MAKSIMU_IP = int(os.environ.get('LOGIN_MAKSIMU_IP', '30'))
+# Esporta CSV/imprime kartaun barak: limite kada oras kada uzuáriu (kontra dadus sai barak)
+ESPORTA_MAKSIMU_ORA = int(os.environ.get('ESPORTA_MAKSIMU_ORA', '20'))
+# CSP: enforce (defeitu) | report-only | off
+CSP_MODE = os.environ.get('DJANGO_CSP', 'enforce')
+SECURITY_CONTACT = os.environ.get('SECURITY_CONTACT', '')
+# HSTS preload = komitmentu permanente ba domíniu hotu: la aktiva automátiku (avizu W021 silénsia intensionál)
+SILENCED_SYSTEM_CHECKS = ['security.W021']
+# Xave enkripsaun field (segredu 2FA). Produksaun: define xave rasik (separa ho vírgula ba rotasaun)
+FIELD_KEY = os.environ.get('DJANGO_FIELD_KEY', '')
 
 # Proxy (nginx/PythonAnywhere): fiar header X-Forwarded-* ba IP no HTTPS
 TRUST_PROXY = _env_bool('DJANGO_TRUST_PROXY', False)
@@ -192,6 +215,10 @@ ADMIN_URL = os.environ.get('DJANGO_ADMIN_URL', 'admin/').strip('/') + '/'
 if not DEBUG:
 	SESSION_COOKIE_SECURE = True
 	CSRF_COOKIE_SECURE = True
+	if _env_bool('DJANGO_COOKIE_HOST_PREFIX', True):
+		# Prefiksu __Host-: browser la simu cookie ne'e se la Secure, la iha Domain, no Path la '/'. Bele sobu-tau husi subdomínio seluk
+		SESSION_COOKIE_NAME = '__Host-spbd_sid'
+		CSRF_COOKIE_NAME = '__Host-spbd_csrf'
 	SECURE_SSL_REDIRECT = _env_bool('DJANGO_SSL_REDIRECT', True)
 	SECURE_HSTS_SECONDS = int(os.environ.get('DJANGO_HSTS_SECONDS', '31536000'))
 	SECURE_HSTS_INCLUDE_SUBDOMAINS = True

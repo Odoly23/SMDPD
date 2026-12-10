@@ -64,6 +64,7 @@ def _menu(request, group):
 				match_kwargs={'tipu': tipu}) for tipu, label, icon in MASTER]))
 		items.append(_item(request, 'Anunsiu', 'fa-bullhorn', 'anunsiu-list'))
 		items.append(_item(request, 'Log Login', 'fa-shield', 'user-log'))
+		items.append(_item(request, 'Auditoria', 'fa-eye', 'user-audit'))
 		items.append(_item(request, 'Historia', 'fa-history', 'historia-list'))
 		return items
 	if group in roles.VIEW_ROLES:
@@ -90,6 +91,8 @@ def _menu(request, group):
 		]))
 		if group in roles.HISTORIA_ROLES:
 			items.append(_item(request, 'Historia', 'fa-history', 'historia-list'))
+		if group == roles.PRESIDENTE:
+			items.append(_item(request, 'Auditoria', 'fa-eye', 'user-audit'))
 	return items
 
 

@@ -8,7 +8,8 @@ import secrets
 from django.core.paginator import Paginator
 from django.db.models import Q
 from django.views.decorators.http import require_POST
-from config.models import LoginLog, Totp, KodeRekupera
+from config.audit import rai_audit
+from config.models import AuditLog, LoginLog, Totp, KodeRekupera
 from config.user_utils import c_user_group
 from user.forms import UserForm
 
@@ -44,7 +45,8 @@ def UserAdd(request):
 	if request.method == 'POST':
 		form = UserForm(request.POST)
 		if form.is_valid():
-			form.save()
+			novu = form.save()
+			rai_audit(request, 'Kria Uzuáriu', novu.username)
 			messages.success(request, 'Uzuáriu foun aumenta ona.')
 			return redirect('user-list')
 	else:
@@ -69,6 +71,7 @@ def UserUpdate(request, pk):
 				form.add_error(None, 'La bele desativa ka troka peran ba ita nia an rasik.')
 			else:
 				form.save()
+				rai_audit(request, 'Edita Uzuáriu', obj.username)
 				messages.success(request, 'Uzuáriu atualiza ona.')
 				return redirect('user-list')
 	else:
@@ -97,6 +100,7 @@ def UserResetPassword(request, pk):
 	obj.save()
 	UserScope.objects.update_or_create(user=obj, defaults={'troka_password': True})  # nosec B105
 	LoginLog.objects.create(user=obj, username=obj.username, hasil='Reset', user_agent=f'husi Admin {request.user.username}')
+	rai_audit(request, 'Reset Password', obj.username)
 	context = {'group': c_user_group(request.user), 'akun': obj, 'password': password, 'title': 'Password Foun', 'legend': 'Password Foun'}
 	return render(request, 'user/reset.html', context)
 
@@ -110,6 +114,7 @@ def UserReset2fa(request, pk):
 	Totp.objects.filter(user=obj).delete()
 	KodeRekupera.objects.filter(user=obj).delete()
 	LoginLog.objects.create(user=obj, username=obj.username, hasil='Reset 2FA', user_agent=f'husi Admin {request.user.username}')
+	rai_audit(request, 'Reset 2FA', obj.username)
 	messages.success(request, f'2FA {obj.username} hamoos ona.')
 	return redirect('user-list')
 
@@ -131,3 +136,22 @@ def UserLog(request):
 	context = {'group': c_user_group(request.user), 'page': page, 'hasil': hasil or '', 'q': q, 'qs': params.urlencode(),
 		'hasils': LoginLog.objects.order_by().values_list('hasil', flat=True).distinct(), 'title': 'Log Login', 'legend': 'Log Login'}
 	return render(request, 'user/log.html', context)
+
+
+@login_required
+@allowed_users(allowed_roles=[roles.ADMIN, roles.PRESIDENTE])
+def AuditList(request):
+	"""Auditoria asaun sensitivu (esporta, imprime kartaun, importa, reset konta, data master). Admin no Presidente."""
+	qs = AuditLog.objects.select_related('user')
+	aksaun = request.GET.get('aksaun')
+	if aksaun:
+		qs = qs.filter(aksaun=aksaun)
+	q = (request.GET.get('q') or '').strip()
+	if q:
+		qs = qs.filter(Q(username__icontains=q) | Q(detallu__icontains=q) | Q(ip__icontains=q))
+	page = Paginator(qs, 50).get_page(request.GET.get('page'))
+	params = request.GET.copy()
+	params.pop('page', None)
+	context = {'group': c_user_group(request.user), 'page': page, 'aksaun': aksaun or '', 'q': q, 'qs': params.urlencode(),
+		'aksauns': AuditLog.objects.order_by().values_list('aksaun', flat=True).distinct(), 'title': 'Auditoria', 'legend': 'Auditoria Asaun'}
+	return render(request, 'user/audit.html', context)

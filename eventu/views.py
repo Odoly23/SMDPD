@@ -9,6 +9,7 @@ from django.shortcuts import render, redirect, get_object_or_404
 from django.utils import timezone
 from django.views.decorators.http import require_POST
 from config import roles
+from config.audit import bloku_esporta, rai_audit
 from config.decorators import allowed_users
 from config.user_utils import c_user_group
 from eventu.forms import EventuForm
@@ -171,6 +172,10 @@ def PrezensaRapidu(request, pk):
 @allowed_users(allowed_roles=LIAU)
 def PrezensaCsv(request, pk):
 	ev = _hetan(request, pk)
+	bloku = bloku_esporta(request)
+	if bloku:
+		return bloku
+	rai_audit(request, 'Esporta CSV', f'Prezensa eventu {ev.pk}', ev.prezensa.count())
 	response = HttpResponse(content_type='text/csv; charset=utf-8')
 	response['Content-Disposition'] = f'attachment; filename="prezensa_{ev.pk}.csv"'
 	response.write('﻿')

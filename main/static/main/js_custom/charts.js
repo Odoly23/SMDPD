@@ -26,3 +26,10 @@ function grafik(canvasId, endpoint, tipu, naran) {
 		error: function (e) { console.log(e); }
 	});
 }
+
+/* Auto-inisializa kanvas ho data-grafik-url/tipu/naran (la presiza script inline: CSP) */
+$(function () {
+	$('canvas[data-grafik-url]').each(function () {
+		grafik(this.id, $(this).data('grafik-url'), $(this).data('grafik-tipu'), $(this).data('grafik-naran'));
+	});
+});

@@ -13,7 +13,7 @@
 			<a class="btn btn-sm btn-outline-primary" href="?{{ qs }}{% if qs %}&{% endif %}export=csv"><i class="fa fa-file-excel-o"></i> Esporta CSV</a>
 		</div>
 		<form method="get" class="form-row mb-3 no-print">
-			<div class="col-6 col-md-2 mb-2"><select class="form-control form-control-sm" name="tinan" onchange="this.form.submit()">{% for t in tinans %}<option value="{{ t }}"{% if t == tinan %} selected{% endif %}>{{ t }}</option>{% endfor %}</select></div>
+			<div class="col-6 col-md-2 mb-2"><select class="form-control form-control-sm" name="tinan" data-autosubmit>{% for t in tinans %}<option value="{{ t }}"{% if t == tinan %} selected{% endif %}>{{ t }}</option>{% endfor %}</select></div>
 			<div class="col-6 col-md-4 mb-2"><input type="text" class="form-control form-control-sm" name="q" value="{{ q }}" placeholder="Buka naran / nu. eleitoral"></div>
 			<div class="col-12 col-md-2 mb-2"><button class="btn btn-sm btn-outline-primary" type="submit"><i class="fa fa-search"></i> Buka</button></div>
 		</form>

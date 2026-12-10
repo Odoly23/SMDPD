@@ -27,6 +27,42 @@ def upload_logo(instance, filename):
 	return os.path.join('logo_orgaun', '{}.{}'.format(uuid4().hex, ext))
 
 
+def bersihkan_imajen(arkivu, maks_sisi=1600):
+	"""Re-enkode imajen upload: hasai metadata (EXIF, inklui GPS fatin), orientasaun loos, redús tamañu boot, JPEG/PNG deit.
+	Proteje privasidade (fotu telemovel iha koordenada) no halo file malisiozu (polyglot) la funsiona."""
+	from io import BytesIO
+	from django.core.files.base import ContentFile
+	from PIL import ImageOps
+	arkivu.seek(0)
+	with Image.open(arkivu) as im:
+		formatu = im.format
+		im = ImageOps.exif_transpose(im)
+		im.thumbnail((maks_sisi, maks_sisi), Image.LANCZOS)
+		buf = BytesIO()
+		if formatu == 'PNG':
+			im = im.convert('RGBA' if im.mode in ('RGBA', 'LA', 'P') else 'RGB')
+			im.save(buf, 'PNG', optimize=True)
+		else:
+			im.convert('RGB').save(buf, 'JPEG', quality=88, optimize=True)
+	return ContentFile(buf.getvalue(), name=getattr(arkivu, 'name', 'imajen'))
+
+
+def proses_upload(arkivu, maks_sisi=1600):
+	"""Valida (JPG/PNG loos iha konteúdu) no re-enkode (hasai metadata/GPS, redús tamañu). Retorna ContentFile."""
+	try:
+		arkivu.seek(0)
+		with Image.open(arkivu) as im:
+			formatu = im.format
+		arkivu.seek(0)
+	except Exception:
+		raise ValidationError("File la'ós imajen JPG/PNG ne'ebé validu.")
+	if formatu not in ('JPEG', 'PNG'):
+		raise ValidationError('Imajen tenke JPG ka PNG.')
+	validate_image_size(arkivu)            # tolak file/dimensaun boot demais MOLOK dekode (proteje memória)
+	validate_image_dimensions(arkivu)
+	return bersihkan_imajen(arkivu, maks_sisi)
+
+
 def validate_image_size(image):
 	if image.size > MAX_IMAGE_MB * 1024 * 1024:
 		raise ValidationError(f'Fotu boot liu {MAX_IMAGE_MB} MB.')

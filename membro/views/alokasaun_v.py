@@ -14,7 +14,7 @@ from config.user_utils import c_user_group, alokasaun_scope, can_aloka, membro_s
 from custom.models import Organizasaun
 from user.models import UserScope
 from membro.forms import AlokasaunForm
-from membro.models import Alokasaun, NIVEL, NIVEL_SLUG
+from membro.models import Alokasaun, NIVEL, NIVEL_SLUG, POZISAUN_POR_NIVEL
 from membro.akun import pode_kria_login, peran_login, sinkroniza_login
 from membro.utils import log_historia
 
@@ -113,6 +113,7 @@ def _form_context(form, group, nivel, legend):
 	return {
 		'form': form, 'group': group, 'cancel_url': f'/membro/struktura/{nivel}/',
 		'back_url': 'struktura-list', 'back_args': [nivel], 'back_label': 'Struktura',
+		'pozisaun_por_nivel': POZISAUN_POR_NIVEL,
 		'title': legend, 'legend': legend
 	}
 

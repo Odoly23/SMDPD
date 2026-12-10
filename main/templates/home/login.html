@@ -20,6 +20,7 @@
 						<img class="logo-plp rounded-circle" src="{% static 'main/images/logo_plp.png' %}" alt="PLP">
 						<h1>SPBD-PLP</h1>
 						<p>Sistema Plataforma Base de Dadus Partidu Libertasaun Popular</p>
+						{% for m in messages %}<div class="alert alert-{% if m.tags == 'error' %}danger{% elif m.tags == 'warning' %}warning{% else %}info{% endif %} p-2 mt-3">{{ m }}</div>{% endfor %}
 						{% if form.errors %}
 							<div class="alert alert-danger p-2 mt-3">{% if bloku %}Tentativa sala barak liu. Hein minutu 10 no koko fali.{% else %}Username ka password la loos.{% endif %}</div>
 						{% endif %}
@@ -27,6 +28,10 @@
 							{% csrf_token %}
 							{{ form.username|as_crispy_field }}
 							{{ form.password|as_crispy_field }}
+							<div class="form-check mt-2">
+								<input class="form-check-input" type="checkbox" name="publiku" id="publiku">
+								<label class="form-check-label small" for="publiku">Komputadór públiku (sai bainhira taka browser)</label>
+							</div>
 							<input type="hidden" name="next" value="{{ next }}">
 							<button class="btn btn-primary btn-block mt-3" type="submit">Tama <i class="fa fa-sign-in"></i></button>
 						</form>
