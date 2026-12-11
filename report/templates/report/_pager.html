@@ -1,0 +1,7 @@
+{% if page.paginator.num_pages > 1 %}
+<nav class="no-print" aria-label="Pájina"><ul class="pagination pagination-sm justify-content-center mb-0">
+	{% if page.has_previous %}<li class="page-item"><a class="page-link" href="?{{ page.qs }}{% if page.qs %}&{% endif %}{{ page.param }}={{ page.previous_page_number }}" aria-label="Antes">&laquo;</a></li>{% endif %}
+	<li class="page-item active"><span class="page-link">{{ page.number }} / {{ page.paginator.num_pages }}</span></li>
+	{% if page.has_next %}<li class="page-item"><a class="page-link" href="?{{ page.qs }}{% if page.qs %}&{% endif %}{{ page.param }}={{ page.next_page_number }}" aria-label="Tuir">&raquo;</a></li>{% endif %}
+</ul></nav>
+{% endif %}

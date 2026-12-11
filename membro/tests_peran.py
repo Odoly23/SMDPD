@@ -3,7 +3,7 @@ Presidente partidu = rekap deit; Presidente Orgaun = aprova; Sekretaria Orgaun/N
 from django.urls import reverse
 from config import roles
 from config.tests import BaseData
-from membro.models import Membro
+from membro.models import Alokasaun, Membro
 from notif.models import Notifikasaun
 
 
@@ -107,7 +107,9 @@ class SeedDemoTests(BaseData):
 		self.assertEqual(demo.count(), 40)
 		self.assertFalse(demo.filter(hashed__isnull=True).exists())
 		self.assertFalse(demo.filter(organizasaun__isnull=True).exists())
+		self.assertTrue(Alokasaun.objects.filter(membro__in=demo, nivel='Nasional', pozisaun='Presidente').exists())
 		with self.assertRaises(CommandError):
 			call_command('seed_demo', stdout=StringIO())
 		call_command('seed_demo', '--hamoos', stdout=StringIO())
 		self.assertEqual(Membro.objects.count(), antes)
+		self.assertFalse(Alokasaun.objects.filter(membro__nu_eleitoral__startswith='DEMO-').exists())

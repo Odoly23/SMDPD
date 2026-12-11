@@ -11,8 +11,8 @@ import random
 from django.core.management.base import BaseCommand, CommandError
 from django.db import transaction
 from django.utils import timezone
-from custom.models import Aldeia, Organizasaun
-from membro.models import Membro
+from custom.models import Aldeia, Departamentu, Municipality, Organizasaun
+from membro.models import Alokasaun, Membro
 
 PREFIXU = 'DEMO-'
 NARAN_MANE = ['Joao', 'Jose', 'Antonio', 'Manuel', 'Francisco', 'Domingos', 'Mario', 'Carlos', 'Pedro', 'Paulo', 'Luis', 'Agostinho',
@@ -85,5 +85,38 @@ class Command(BaseCommand):
 				hamutuk.append(m)
 			for m in hamutuk:
 				m.save()      # save() prense `hashed` (bulk_create la bele)
-		self.stdout.write(self.style.SUCCESS(f'Kria {len(hamutuk)} membru DEMO anónimu (naran no nu. fiktivu).'))
+		n_poz = self._struktura(rnd, hamutuk, agora)
+		self.stdout.write(self.style.SUCCESS(f'Kria {len(hamutuk)} membru DEMO anónimu (naran no nu. fiktivu) no {n_poz} pozisaun lideransa.'))
 		self.stdout.write('Hamoos bainhira presiza: python manage.py seed_demo --hamoos')
+
+	def _struktura(self, rnd, membros, agora):
+		"""Pozisaun lideransa DEMO (ba kartu pimpinan): nasionál, orgaun/movimentu, departamentu no munisipiu."""
+		livre = [m for m in membros if m.aprovasaun == 'Aprovadu' and m.status == 'Ativu']
+		rnd.shuffle(livre)
+		hahu = agora.date() - datetime.timedelta(days=400)
+		n = 0
+
+		def pega(org=None, mun=None, sex=None):
+			for i, m in enumerate(livre):
+				if (org is None or m.organizasaun_id == org.pk) and (mun is None or m.municipality_id == mun.pk) and (sex is None or m.sex == sex):
+					return livre.pop(i)
+			return None
+
+		def aloka(m, nivel, pozisaun, **unit):
+			nonlocal n
+			if m:
+				Alokasaun.objects.create(membro=m, nivel=nivel, pozisaun=pozisaun, data_hahu=hahu, ativu='Sim', datetime=agora, **unit)
+				n += 1
+
+		for poz in ['Presidente', 'Vice 1', 'Vice 2', 'Vice 3', 'Vice 4', 'Sekretaria', 'Assesor Partido']:
+			aloka(pega(), 'Nasional', poz)
+		for org in Organizasaun.objects.all():
+			for poz in ['Presidente', 'Vice 1', 'Vice 2', 'Vice 3', 'Sekretaria', 'Koordenador']:
+				aloka(pega(org=org), 'Organizasaun', poz, organizasaun=org)
+		for dep in Departamentu.objects.filter(organizasaun__isnull=True)[:12]:
+			aloka(pega(), 'Departamentu', 'Presidente Departamentu', departamentu=dep)
+			aloka(pega(), 'Departamentu', 'Koordenador', departamentu=dep)
+		for mun in Municipality.objects.all():
+			aloka(pega(mun=mun), 'Munisipiu', 'Koordenador', municipality=mun)
+			aloka(pega(mun=mun), 'Munisipiu', 'Sekretaria', municipality=mun)
+		return n

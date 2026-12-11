@@ -1,6 +1,7 @@
 from config.utils import CsvAman
 from django.contrib.auth.decorators import login_required
 from django.db.models import Count, Q
+from django.core.paginator import Paginator
 from django.shortcuts import render
 from config import roles
 from config.audit import bloku_esporta, rai_audit, tolak_esporta
@@ -13,6 +14,19 @@ def _rows(qs, id_field, name_field):
 	"""Relatoriu total membru per unidade nu'udar lista {id, name, total}."""
 	rows = qs.values(id_field, name_field).annotate(total=Count('id', distinct=True)).order_by(name_field)
 	return [{'id': r[id_field], 'name': r[name_field] if r[name_field] is not None else 'Laiha', 'total': r['total']} for r in rows]
+
+
+DASH_POR_HALAMAN = 12      # kartu ida-ida hatudu 12 liña; seluk ho pájina
+
+
+def _pager(request, rows, param):
+	"""Pájina ba kartu ida (param GET rasik); `qs` = parámetru seluk atu la lakon bainhira troka pájina."""
+	page = Paginator(rows, DASH_POR_HALAMAN).get_page(request.GET.get(param))
+	outros = request.GET.copy()
+	outros.pop(param, None)
+	page.param = param
+	page.qs = outros.urlencode()
+	return page
 
 
 @login_required
@@ -32,13 +46,13 @@ def Dash(request):
 	struktura = alokasaun_scope(request.user).filter(ativu='Sim').exclude(pozisaun='Membru')
 	context = {
 		'group': group, 'tot': tot,
-		'por_munisipiu': _rows(qs, 'municipality_id', 'municipality__name'),
-		'por_postu': _rows(qs, 'post_id', 'post__name'),
-		'por_suku': _rows(qs, 'village_id', 'village__name'),
-		'por_aldeia': _rows(qs, 'aldeia_id', 'aldeia__name'),
+		'por_munisipiu': _pager(request, _rows(qs, 'municipality_id', 'municipality__name'), 'pm'),
+		'por_postu': _pager(request, _rows(qs, 'post_id', 'post__name'), 'pp'),
+		'por_suku': _pager(request, _rows(qs, 'village_id', 'village__name'), 'ps'),
+		'por_aldeia': _pager(request, _rows(qs, 'aldeia_id', 'aldeia__name'), 'pa'),
 		'por_org': _rows(qs.filter(organizasaun__isnull=False), 'organizasaun_id', 'organizasaun__name'),
 		'por_status': _rows(qs, 'status', 'status'),
-		'por_tinan': _rows(qs.filter(data_hakbit__isnull=False), 'data_hakbit__year', 'data_hakbit__year'),
+		'por_tinan': _pager(request, _rows(qs.filter(data_hakbit__isnull=False), 'data_hakbit__year', 'data_hakbit__year'), 'pt'),
 		'por_nivel': [{'slug': n.lower(), 'name': label, 'total': struktura.filter(nivel=n).count()} for n, label in NIVEL],
 		'title': 'Relatoriu Membru', 'legend': 'Relatoriu Membru'
 	}
