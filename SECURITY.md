@@ -9,7 +9,7 @@ Dokumentu ne'e rezume proteksaun iha sistema, buat ne'ebé testa ona, konfiguras
 | Aksesu la autorizadu | URL hotu (inklui admin Django) husi anónimu = redireciona ba login / 403 API; peran ho `allowed_users`; data tuir **área** (`membro_scope`, `alokasaun_scope`, `eventu_ba`, `anunsiu_ba`, `kuota_scope`, entidade: `entitas_ba`) | `tests_audit` (URL × peran) |
 | IDOR | ID iha URL = HMAC-SHA256 (`hashed`) **no** verifika área; objetu fora área = 404 | `tests_audit`, `membro/tests*` |
 | Brute force / 'credential stuffing' | Lokdaun 5 tentativa sala/10 min (username+IP) **no** limite IP (30/10 min hotu username; kontador IP la hamoos bainhira login susesu); 2FA mós limitadu; log hotu | `tests_login_aman`, `tests_sesaun` |
-| Roubu konta | 2FA TOTP (segredu **enkriptadu** iha database, QR code), kódigu rekuperasaun, password ≥ 10 karakter, password **remata** (180 loron; Admin/Presidente/Sekretaria 90), troka obrigatóriu bainhira reset, sai husi aparelhu hotu, 2FA obrigatóriu ba peran sensitivu (se `DJANGO_2FA_WAJIBA`) | `tests_login_aman`, `tests_kripto`, `tests_sesaun` |
+| Roubu konta | Password ≥ 10 karakter + lokdaun, 2FA TOTP = **versaun 2** (kódigu prontu: segredu **enkriptadu**, QR code, kódigu rekuperasaun; defeitu **mate**), password **remata** (180 loron; Admin/Presidente/Sekretaria 90), troka obrigatóriu bainhira reset, sai husi aparelhu hotu, 2FA obrigatóriu ba peran sensitivu (versaun 2, se `DJANGO_2FA_AKTIVU` no `DJANGO_2FA_WAJIBA`) | `tests_login_aman`, `tests_kripto`, `tests_sesaun` |
 | Sesaun roubadu | Sesaun idle **20 min** (sensitivu) / 60 min; tempu **absolutu** 8 oras / 12 oras; sesaun **ligadu ba browser** (cookie roubadu la funsiona iha browser seluk); cookie `Max-Age` eksplísitu, `HttpOnly`, `Secure`, `SameSite=Lax`, prefiksu `__Host-` iha produksaun; opsaun "komputadór públiku" | `tests_sesaun` |
 | Login admin Django (bypass) | `/admin/login/` redirekta ba login sistema (lokdaun, 2FA, log); CSP admin separadu | `tests_csp` |
 | XSS | Autoescape Django (la uza `|safe` ba input uzuáriu), **CSP strict** `script-src 'self'` (laiha script/handler inline), data JSON liu `json_script` | `XssTests`, `tests_csp` |
@@ -37,10 +37,11 @@ CI (`.github/workflows/ci.yml`) hala'o gitleaks, `makemigrations --check`, tes, 
 |---|---|---|
 | `DJANGO_DEBUG` | `False` | **Nunka** `True` iha produksaun |
 | `DJANGO_SECRET_KEY` | — (obrigatóriu) | aleatóriu ≥ 50 karakter |
-| `DJANGO_FIELD_KEY` | derivadu husi SECRET_KEY | **Define!** Xave Fernet ba segredu 2FA. Gera: `python -c "from cryptography.fernet import Fernet; print(Fernet.generate_key().decode())"`. Rotasaun: `xaveFoun,xaveAntigu` |
+| `DJANGO_2FA_AKTIVU` | `False` | **2FA = versaun 2.** `False` = login deit ho password, menu/pájina 2FA subar, dadus 2FA antigu mantein |
+| `DJANGO_FIELD_KEY` | derivadu husi SECRET_KEY | Xave Fernet ba segredu 2FA (presiza bainhira 2FA aktivu). Gera: `python -c "from cryptography.fernet import Fernet; print(Fernet.generate_key().decode())"`. Rotasaun: `xaveFoun,xaveAntigu` |
 | `DJANGO_ALLOWED_HOSTS`, `DJANGO_CSRF_TRUSTED_ORIGINS` | localhost | domíniu loos deit |
 | `DJANGO_TRUST_PROXY` | `False` | `True` se hela iha nginx/PythonAnywhere ho HTTPS |
-| `DJANGO_2FA_WAJIBA` | `False` | `True` = Admin, Presidente, Sekretaria **tenke** 2FA |
+| `DJANGO_2FA_WAJIBA` | `False` | iha versaun 2: `True` = Admin, Presidente, Sekretaria **tenke** 2FA (la vale se `DJANGO_2FA_AKTIVU=False`) |
 | `SESSION_IDLE_MINUTES` / `SESSION_IDLE_SENSITIVU_MINUTES` | 60 / 20 | tempu la uza |
 | `SESSION_ABSOLUTU_ORA` / `SESSION_ABSOLUTU_SENSITIVU_ORA` | 12 / 8 | tempu maksimu sesaun |
 | `SESSION_IKATAN_BROWSER` | `True` | sesaun ligadu ba tipu browser |
@@ -59,7 +60,7 @@ CI (`.github/workflows/ci.yml`) hala'o gitleaks, `makemigrations --check`, tes, 
 1. `.env` kompletu (tabela leten); `python manage.py check --deploy` **limpu** (la iha avizu `spbd.W00x`).
 2. HTTPS obrigatóriu. Servidór web sirve deit `/static/` no `/media/` (logo orgaun). **Nunka** esponde `private_media/`, `backups/`, `.env`, `db.sqlite3`.
 3. Database produksaun: MySQL ka PostgreSQL ho uzuáriu DB minimu privilejiu.
-4. Admin: troka password inisial, aktiva 2FA, `DJANGO_2FA_WAJIBA=True`.
+4. Admin: troka password inisial. **Versaun 1 la iha 2FA**: uza password naruk no úniku (≥ 12 karakter, la fahe) ba Admin, Presidente no Sekretaria; aktiva 2FA iha versaun 2.
 5. Backup: `deploy/backup.sh` ho `deploy/cron.example` + `clearsessions`; rai kopia balun iha fatin seluk; **tés restaura** molok lansa.
 6. Monitoring: uptime ba `/healthz`; revee **Log Login** no **Auditoria** regulár.
 7. Revee lei protesaun dadus pesoál (dadus membru partidu = sensitivu): konsentimentu, polítika privasidade, prazu rai dadus.
@@ -77,7 +78,7 @@ CI (`.github/workflows/ci.yml`) hala'o gitleaks, `makemigrations --check`, tes, 
 ## 5. Limitasaun ne'ebé loos
 
 - Seidauk iha penetration test independente; seidauk iha WAF/proteksaun DDoS (uza Cloudflare/nginx rate limit se presiza).
-- 2FA = TOTP (aplikasaun authenticator); seidauk iha passkey/WebAuthn.
+- **2FA la aktivu iha versaun 1** (desizaun produtu: uzuáriu barak seidauk hatene 2FA). Proteksaun konta depende ba password + lokdaun (username+IP no IP), password remata 90/180 loron, idle 20/60 min, sesaun ligadu ba browser, auditoria. Risku: password roubadu = konta lakon. Aktiva 2FA iha versaun 2 (passkey/WebAuthn mós ideia diak).
 - Backup enkriptadu ho AES-CBC (openssl) + SHA-256; la autentikadu kompletu (AES-GCM). Uza `age`/`gpg` se presiza.
 - Limite sesaun/idle verifika bainhira pedidu to'o servidór; pájina ne'ebé loke iha browser la taka automátiku iha ekran.
 - `style-src 'unsafe-inline'` presiza ba atributu `style=` iha template (laiha script inline).

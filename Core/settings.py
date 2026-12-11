@@ -201,8 +201,11 @@ TRUST_PROXY = _env_bool('DJANGO_TRUST_PROXY', False)
 if TRUST_PROXY:
 	SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
 
-# 2FA obrigatóriu ba Admin, Presidente no Sekretaria Nasionál (aktiva iha produksaun ho DJANGO_2FA_WAJIBA=True)
-SPBD_2FA_WAJIBA = _env_bool('DJANGO_2FA_WAJIBA', False)
+# 2FA = fitur VERSAUN 2. Defeitu LA aktivu (uzuáriu barak seidauk hatene 2FA): login deit ho password; menu/pájina 2FA subar.
+# Kódigu 2FA mantein (la hamoos) no sei aktiva iha versaun 2 ho DJANGO_2FA_AKTIVU=True.
+SPBD_2FA_AKTIVU = _env_bool('DJANGO_2FA_AKTIVU', False)
+# Se 2FA aktivu: obrigatóriu ba Admin, Presidente no Sekretaria Nasionál (DJANGO_2FA_WAJIBA=True)
+SPBD_2FA_WAJIBA = SPBD_2FA_AKTIVU and _env_bool('DJANGO_2FA_WAJIBA', False)
 # Media públiku = deit logo orgaun. Se nginx/Caddy fo /media/ rasik, bele define DJANGO_SERVE_MEDIA=False.
 SERVE_MEDIA = _env_bool('DJANGO_SERVE_MEDIA', True)
 # Kartaun membru: naran/títulu presidente ne'ebé sai iha kartaun (fotu: main/images/presidente_plp.jpg, opsionál)

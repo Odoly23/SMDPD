@@ -17,6 +17,7 @@ def mentah(pk):
 		return c.fetchone()[0]
 
 
+@override_settings(SPBD_2FA_AKTIVU=True)
 class KriptoTests(BaseData):
 	def test_rai_enkriptadu_lee_klaru(self):
 		secret = totp.gera_secret()
@@ -86,8 +87,8 @@ class KriptoTests(BaseData):
 class CheckDeployTests(SimpleTestCase):
 	def test_avizu_se_xave_la_define(self):
 		from config.checks import verifika_seguransa_spbd
-		with override_settings(FIELD_KEY='', SPBD_2FA_WAJIBA=False, CSP_MODE='report-only'):
+		with override_settings(FIELD_KEY='', SPBD_2FA_AKTIVU=True, SPBD_2FA_WAJIBA=False, CSP_MODE='report-only'):
 			ids = {a.id for a in verifika_seguransa_spbd(None)}
 		self.assertEqual(ids, {'spbd.W001', 'spbd.W002', 'spbd.W003'})
-		with override_settings(FIELD_KEY=Fernet.generate_key().decode(), SPBD_2FA_WAJIBA=True, CSP_MODE='enforce', ALLOWED_HOSTS=['a.b']):
+		with override_settings(FIELD_KEY=Fernet.generate_key().decode(), SPBD_2FA_AKTIVU=True, SPBD_2FA_WAJIBA=True, CSP_MODE='enforce', ALLOWED_HOSTS=['a.b']):
 			self.assertEqual(verifika_seguransa_spbd(None), [])

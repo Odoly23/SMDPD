@@ -6,6 +6,7 @@ from django.contrib.auth import authenticate, login, logout
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.models import User
 from django.contrib.sessions.models import Session
+from django.http import Http404
 from django.shortcuts import redirect, render
 from django.utils import timezone
 from django.utils.http import url_has_allowed_host_and_scheme
@@ -41,8 +42,15 @@ def _kodes_foun(user):
 	return kodes
 
 
+def _2fa_la_aktivu():
+	from django.conf import settings
+	return not settings.SPBD_2FA_AKTIVU
+
+
 def login_2fa(request):
-	"""Pasu daruak login: kódigu 2FA (aplikasaun authenticator) ka kódigu rekuperasaun."""
+	"""Pasu daruak login: kódigu 2FA (aplikasaun authenticator) ka kódigu rekuperasaun. Fitur versaun 2: 404 se la aktivu."""
+	if _2fa_la_aktivu():
+		raise Http404
 	pre = request.session.get('pre2fa')
 	if not pre or time.time() - pre.get('ts', 0) > PRE2FA_VALIDU:
 		request.session.pop('pre2fa', None)
@@ -90,11 +98,14 @@ def login_2fa(request):
 
 @login_required
 def seguransa_2fa(request):
-	"""Aktiva/hare estadu/desativa 2FA ba uzuáriu atuál."""
+	"""Pájina Seguransa Konta: 2FA (versaun 2, subar se la aktivu) + troka password + sai husi aparelhu hotu."""
 	user = request.user
+	if _2fa_la_aktivu():
+		return render(request, 'seguransa/2fa.html', {'group': c_user_group(user), 'fitur_2fa': False,
+			'title': 'Seguransa Konta', 'legend': 'Seguransa Konta'})
 	t = Totp.objects.filter(user=user).first()
 	grupu = c_user_group(user)
-	context = {'group': grupu, 'aktivu': bool(t and t.aktivu), 'title': 'Seguransa Konta (2FA)', 'legend': 'Seguransa Konta (2FA)',
+	context = {'group': grupu, 'fitur_2fa': True, 'aktivu': bool(t and t.aktivu), 'title': 'Seguransa Konta (2FA)', 'legend': 'Seguransa Konta (2FA)',
 		'n_rekupera': KodeRekupera.objects.filter(user=user, usadu=False).count()}
 	if request.method == 'POST':
 		asaun = request.POST.get('asaun')

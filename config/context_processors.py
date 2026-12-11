@@ -1,3 +1,4 @@
+from django.conf import settings
 from django.urls import reverse
 from config import roles
 from django.templatetags.static import static
@@ -118,7 +119,7 @@ def _entidade(user, group):
 
 
 def nav_context(request):
-	context = {'nav_items': [], 'nav_role': '', 'notif_total': 0, 'notif_recent': [],
+	context = {'nav_items': [], 'nav_role': '', 'notif_total': 0, 'notif_recent': [], 'fitur_2fa': settings.SPBD_2FA_AKTIVU,
 		'nav_logo': static('main/images/logo_plp.png'), 'nav_entidade': 'Partidu Libertasaun Popular · Timor-Leste'}
 	if request.user.is_authenticated:
 		from notif.models import Notifikasaun

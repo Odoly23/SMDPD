@@ -194,7 +194,7 @@ def security_txt(request):
 
 
 class LoginTap(auth_views.LoginView):
-	"""Login ho limitasaun tentativa sala (5 dala / 10 minutu) no 2FA (se uzuáriu aktiva ona)."""
+	"""Login ho limitasaun tentativa sala (5 dala / 10 minutu); 2FA deit se fitur 2FA aktivu (versaun 2) no uzuáriu aktiva ona."""
 	template_name = 'home/login.html'
 	redirect_authenticated_user = True
 
@@ -208,9 +208,10 @@ class LoginTap(auth_views.LoginView):
 		return super().post(request, *args, **kwargs)
 
 	def form_valid(self, form):
+		from django.conf import settings
 		from config.models import Totp
 		user = form.get_user()
-		if Totp.objects.filter(user=user, aktivu=True).exists():
+		if settings.SPBD_2FA_AKTIVU and Totp.objects.filter(user=user, aktivu=True).exists():
 			self.request.session['pre2fa'] = {
 				'uid': user.pk, 'backend': getattr(user, 'backend', 'django.contrib.auth.backends.ModelBackend'),
 				'next': self.get_success_url(), 'ts': time.time(), 'publiku': self.request.POST.get('publiku') == 'on'}

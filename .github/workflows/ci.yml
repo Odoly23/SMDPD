@@ -38,6 +38,4 @@ jobs:
           DJANGO_DEBUG: 'False'
           DJANGO_SECRET_KEY: ci-only-secret-key-ci-only-secret-key-ci-only-secret-key
           DJANGO_ALLOWED_HOSTS: spbd.example.tl
-          DJANGO_FIELD_KEY: ZmFrZS1rZXktZmFrZS1rZXktZmFrZS1rZXktMTIzNDU=
-          DJANGO_2FA_WAJIBA: 'True'
         run: python manage.py check --deploy --fail-level WARNING

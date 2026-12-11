@@ -84,6 +84,7 @@ class AuditEsportaTests(BaseData):
 		self.get(roles.PRESIDENTE, reverse('kuota-list'), export='csv')
 		self.assertEqual(AuditLog.objects.filter(aksaun='Esporta CSV').count(), 2)
 
+	@override_settings(SPBD_2FA_AKTIVU=True)
 	def test_asaun_seluk_rai_audit(self):
 		self.login(roles.ADMIN)
 		self.client.post(reverse('user-reset', args=[self.users[roles.KOORD_SUKU].pk]))

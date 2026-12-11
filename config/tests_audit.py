@@ -74,7 +74,9 @@ class OtorizasaunTests(BaseData):
 	def test_pájina_login_públiku_deit(self):
 		c = Client()
 		self.assertEqual(c.get(reverse('login')).status_code, 200)
-		self.assertEqual(c.get(reverse('login-2fa')).status_code, 302)       # sein pre-autentikasaun
+		self.assertEqual(c.get(reverse('login-2fa')).status_code, 404)       # 2FA la aktivu (versaun 1)
+		with override_settings(SPBD_2FA_AKTIVU=True):
+			self.assertEqual(c.get(reverse('login-2fa')).status_code, 302)   # sein pre-autentikasaun
 
 	def test_la_iha_error_500_iha_peran_ida(self):
 		"""Peran hotu x URL hotu x GET/POST mamuk: laiha 500 (validasaun input robusta)."""

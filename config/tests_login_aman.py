@@ -47,6 +47,7 @@ class TotpTests(TestCase):
 		self.assertEqual(totp.formata('ABCDEFGH'), 'ABCD EFGH')
 
 
+@override_settings(SPBD_2FA_AKTIVU=True)
 class LoginAmanTests(BaseData):
 	def login_post(self, username, password=PASS, client=None):
 		return (client or self.client).post(reverse('login'), {'username': username, 'password': password})

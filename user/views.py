@@ -1,6 +1,7 @@
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.models import User
+from django.http import Http404
 from django.shortcuts import render, redirect, get_object_or_404
 from config import roles
 from config.decorators import allowed_users
@@ -109,7 +110,10 @@ def UserResetPassword(request, pk):
 @allowed_users(allowed_roles=[roles.ADMIN])
 @require_POST
 def UserReset2fa(request, pk):
-	"""Admin hamoos 2FA (ez. uzuáriu perde telemovel)."""
+	"""Admin hamoos 2FA (ez. uzuáriu perde telemovel). Fitur versaun 2: 404 se 2FA la aktivu."""
+	from django.conf import settings
+	if not settings.SPBD_2FA_AKTIVU:
+		raise Http404
 	obj = get_object_or_404(User, pk=pk)
 	Totp.objects.filter(user=obj).delete()
 	KodeRekupera.objects.filter(user=obj).delete()

@@ -74,13 +74,13 @@ Linha hotu tenke loos; se iha erru ida, laiha buat ida mak rai. Dadus pesoál me
 |---|---|
 | Password | minimu 10 karakter, la bele komún/numéricu deit; password foun (husi Admin ka "Kria login") **tenke troka** iha login uluk |
 | Lokdaun | 5 tentativa sala iha 10 minutu ba kombinasaun *username + IP* → bloku 10 minutu. Rai iha **database** (seguru ba worker barak) |
-| **2FA (TOTP)** | Aplikasaun authenticator (Google/Microsoft Authenticator, Authy, FreeOTP) liu husi menu *Seguransa (2FA)*. Kódigu ida uza dala ida deit (anti-replay), ho 8 **kódigu rekuperasaun**. Obrigatóriu ba Admin/Presidente/Sekretaria Nasionál se `DJANGO_2FA_WAJIBA=True` |
+| **2FA (TOTP)** — *versaun 2* | **La aktivu iha versaun 1** (login deit ho password; menu/pájina 2FA subar; kódigu mantein). Aktiva ho `DJANGO_2FA_AKTIVU=True`. Aplikasaun authenticator (Google/Microsoft Authenticator, Authy, FreeOTP) liu husi menu *Seguransa (2FA)*. Kódigu ida uza dala ida deit (anti-replay), ho 8 **kódigu rekuperasaun**. Obrigatóriu ba Admin/Presidente/Sekretaria Nasionál se `DJANGO_2FA_WAJIBA=True` |
 | Log login | Admin hare **Log Login** (susesu, sala, bloku, 2FA sala, sai, reset ho IP no browser). Uzuáriu hare "Login molok ne'e" iha menu konta |
 | Sesaun | sai automátiku (`SESSION_IDLE_MINUTES`) no bainhira taka browser; cookie HttpOnly + SameSite; **Sai husi aparelhu hotu**; troka password hamoos sesaun seluk |
 | Admin | **Reset password** (password temporáriu dala ida deit) no **Reset 2FA** ba uzuáriu ne'ebé perde telemovel; la bele reset ba an rasik |
 | Header/HTTPS | `X-Frame-Options`, `nosniff`, `Referrer-Policy`, `Permissions-Policy`, `Cache-Control: no-store` ba pájina privadu; iha produksaun: HTTPS redirect, HSTS, cookie `Secure`; URL admin Django bele muda |
 
-Aplikasaun *authenticator*: eskaneia **QR code** ka tau xave manuál iha pájina 2FA. Segredu 2FA rai **enkriptadu** iha database (`DJANGO_FIELD_KEY`). Se uza proxy/nginx ho HTTPS, define `DJANGO_TRUST_PROXY=True` atu IP loos no HTTPS hetan rekoñese. Verifika konfigurasaun ho `DJANGO_DEBUG=False python manage.py check --deploy`.
+(Versaun 2) Aplikasaun *authenticator*: eskaneia **QR code** ka tau xave manuál iha pájina 2FA. Segredu 2FA rai **enkriptadu** iha database (`DJANGO_FIELD_KEY`). Se uza proxy/nginx ho HTTPS, define `DJANGO_TRUST_PROXY=True` atu IP loos no HTTPS hetan rekoñese. Verifika konfigurasaun ho `DJANGO_DEBUG=False python manage.py check --deploy`.
 
 ## Seguransa kódigu
 
@@ -162,7 +162,7 @@ DJANGO_ALLOWED_HOSTS=sistema.ezemplu.tl
 DJANGO_CSRF_TRUSTED_ORIGINS=https://sistema.ezemplu.tl
 DJANGO_TRUST_PROXY=True                  # se hela hodi nginx/Caddy ho HTTPS
 ADMIN_PASSWORD=<password inisial admin>
-DJANGO_2FA_WAJIBA=True
+# 2FA la aktivu iha versaun 1. Versaun 2: DJANGO_2FA_AKTIVU=True no DJANGO_2FA_WAJIBA=True
 ```
 
 Aplika no hatudu:
