@@ -1,0 +1,51 @@
+{% extends "main/layout.html" %}
+{% block crumbs %}
+<li class="breadcrumb-item"><a href="{% url 'master-list' 'organizasaun' %}">Data Master</a></li>
+<li class="breadcrumb-item active" aria-current="page">Importa Orgaun/Departamentu</li>
+{% endblock %}
+{% block content %}
+<div class="row">
+	<div class="col-lg-5 mb-4">
+		<div class="card h-100">
+			<div class="card-header">Importa husi Excel (Admin deit)</div>
+			<div class="card-body">
+				<form method="post" enctype="multipart/form-data">{% csrf_token %}
+					<div class="form-group">
+						<label for="arkivu">File Excel (.xlsx, to'o 5 MB)</label>
+						<input type="file" class="form-control-file" id="arkivu" name="arkivu" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" required>
+					</div>
+					<div class="form-check mb-3">
+						<input class="form-check-input" type="checkbox" name="verifika" id="verifika" {% if verifika or not r %}checked{% endif %}>
+						<label class="form-check-label" for="verifika">Verifika deit (la rai)</label>
+					</div>
+					<button class="btn btn-primary" type="submit"><i class="fa fa-upload"></i> Prosesa</button>
+					<a class="btn btn-outline-success" href="{% url 'master-export' %}"><i class="fa fa-file-excel-o"></i> Descarga agora</a>
+				</form>
+				<hr>
+				<p class="text-gray mb-0"><small>Seguru atu la'o dala barak: dadus ne'ebé iha ona atualiza tuir <strong>kódigu</strong>, ne'ebé foun aumenta. La hamoos buat ida no la troka logo. Se iha erru ida, laiha buat ida mak rai.</small></p>
+			</div>
+		</div>
+	</div>
+	<div class="col-lg-7 mb-4">
+		<div class="card h-100">
+			<div class="card-header">Formatu Excel</div>
+			<div class="card-body">
+				<ul class="small pl-3">
+					<li>Folha <strong>Orgaun</strong>: <code>code</code>, <code>name</code>, <code>titulu</code> (opsionál), <code>sede</code> (opsionál)</li>
+					<li>Folha <strong>Departamentu</strong>: <code>orgaun_code</code> (mamuk = PLP Nasionál), <code>code</code>, <code>name</code></li>
+				</ul>
+				<p class="text-gray mb-0"><small>Dalan diak liu: <em>Descarga agora</em>, edita iha Excel, depois importa fali. Folha ida de'it mós bele.</small></p>
+			</div>
+		</div>
+	</div>
+</div>
+{% if r %}
+<div class="card mb-4 {% if r.erru %}border-danger{% else %}border-success{% endif %}">
+	<div class="card-header">Rezultadu {% if verifika %}(verifika deit, la rai){% endif %}</div>
+	<div class="card-body">
+		<p>Orgaun: foun <strong>{{ r.org_foun }}</strong>, atualiza <strong>{{ r.org_atualiza }}</strong>. Departamentu: foun <strong>{{ r.dep_foun }}</strong>, atualiza <strong>{{ r.dep_atualiza }}</strong>.</p>
+		{% for e in r.erru|slice:":200" %}<div class="text-danger small">{{ e.folha }} liña {{ e.linha }}: {{ e.erru }}</div>{% endfor %}
+	</div>
+</div>
+{% endif %}
+{% endblock %}

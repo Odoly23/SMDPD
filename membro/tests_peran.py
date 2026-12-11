@@ -10,14 +10,14 @@ from notif.models import Notifikasaun
 class PresidentePartiduTests(BaseData):
 	def test_rekap_loos(self):
 		self.login(roles.PRESIDENTE)
-		for nome in ('home', 'struktura-painel', 'anunsiu-list', 'eventu-list', 'kuota-rezumu'):
+		for nome in ('home', 'struktura-painel', 'anunsiu-list', 'eventu-list'):
 			self.assertEqual(self.client.get(reverse(nome)).status_code, 200, nome)
 
 	def test_nivel_membru_la_bele(self):
 		self.login(roles.PRESIDENTE)
 		for nome, args in (('membro-list', []), ('membro-add', []), ('membro-import', []), ('aprovasaun-list', []),
 				('membro-detail', [self.m1.hashed]), ('membro-kartaun', [self.m1.hashed]), ('membro-kartaun-hotu', []),
-				('kuota-list', []), ('struktura-list', ['organizasaun'])):
+				('struktura-list', ['organizasaun'])):
 			self.assertEqual(self.client.get(reverse(nome, args=args)).status_code, 403, nome)
 
 	def test_la_bele_aprova_no_hamoos(self):

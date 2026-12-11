@@ -28,7 +28,7 @@ jobs:
       - name: Tes (Django)
         run: python manage.py test --parallel
       - name: Analiza seguransa kódigu (bandit, severidade médiu+)
-        run: bandit -q -ll -r Core config custom main membro notif report user anunsiu eventu kuota -x '*/tests*.py,*/migrations/*'
+        run: bandit -q -ll -r Core config custom main membro notif report user anunsiu eventu -x '*/tests*.py,*/migrations/*'
       - name: Verifika vulnerabilidade dependénsia
         run: |
           pip-audit -r requirements.txt

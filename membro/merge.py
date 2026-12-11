@@ -1,4 +1,4 @@
-"""Hamutuk membru duplikadu: membru `drop` tama ba `keep` (pozisaun, historia, prezensa, kuota, login) no `drop` hamoos."""
+"""Hamutuk membru duplikadu: membru `drop` tama ba `keep` (pozisaun, historia, prezensa, login) no `drop` hamoos."""
 from django.db import transaction
 from membro.models import Membro, Alokasaun, Historia
 
@@ -11,12 +11,11 @@ UNIDADE = ['departamentu_id', 'municipality_id', 'post_id', 'village_id', 'aldei
 def hamutuk(keep, drop, user):
 	"""Return rezumu (dict). Tenke membru diferente."""
 	from eventu.models import Prezensa
-	from kuota.models import Kuota
 	from user.models import UserScope
 	from membro.akun import sinkroniza_login
 	if keep.pk == drop.pk:
 		raise ValueError('Membru hanesan.')
-	rez = {'kampu': [], 'pozisaun': 0, 'prezensa': 0, 'kuota': 0}
+	rez = {'kampu': [], 'pozisaun': 0, 'prezensa': 0}
 	with transaction.atomic():
 		# 1) kampu ne'ebé mamuk iha `keep` foti husi `drop`
 		ele_drop = drop.nu_eleitoral
@@ -43,7 +42,7 @@ def hamutuk(keep, drop, user):
 				a.save(update_fields=['membro'])
 				ada.add(chave)
 				rez['pozisaun'] += 1
-		# 3) prezensa no kuota
+		# 3) prezensa
 		ev_keep = set(keep.prezensa.values_list('eventu_id', flat=True))
 		for p in list(drop.prezensa.all()):
 			if p.eventu_id in ev_keep:
@@ -52,7 +51,6 @@ def hamutuk(keep, drop, user):
 				p.membro = keep
 				p.save(update_fields=['membro'])
 				rez['prezensa'] += 1
-		rez['kuota'] = drop.kuota.update(membro=keep) if hasattr(drop, 'kuota') else 0
 		# 4) historia
 		Historia.objects.filter(membro=drop).update(membro=keep, membro_nome=keep.nome)
 		# 5) login
@@ -77,6 +75,6 @@ def hamutuk(keep, drop, user):
 			except Exception:  # nosec B110 - la bele hamoos file fotu: la impede hamutuk
 				pass
 		Historia.objects.create(membro=keep, membro_nome=str(keep), aksaun='Hamutuk', user=user,
-			detalhe=f'Hamutuk ho {nome_drop}. Kampu foti: {", ".join(rez["kampu"]) or "-"}; pozisaun: {rez["pozisaun"]}; prezensa: {rez["prezensa"]}; kuota: {rez["kuota"]}')
+			detalhe=f'Hamutuk ho {nome_drop}. Kampu foti: {", ".join(rez["kampu"]) or "-"}; pozisaun: {rez["pozisaun"]}; prezensa: {rez["prezensa"]}')
 		sinkroniza_login(keep)
 	return rez

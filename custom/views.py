@@ -10,6 +10,7 @@ from config.decorators import allowed_users
 from config.user_utils import c_user_group
 from custom.forms import MunicipalityForm, PostForm, VillageForm, AldeiaForm, DepartamentuForm, OrganizasaunForm
 from custom.wilayah_import import FileLaLoos, esporta_xlsx, importa_atomiku, lee_xlsx
+from custom import master_import
 from custom.models import Municipality, AdministrativePost, Village, Aldeia, Departamentu, Organizasaun
 
 
@@ -175,3 +176,41 @@ def WilayahImport(request):
 			rai_audit(request, 'Importa Wilayah', arkivu.name[:80], r['mun'] + r['postu'] + r['suku'] + r['aldeia'])
 			messages.success(request, 'Wilayah importa ho susesu.')
 	return render(request, 'custom/wilayah_import.html', context)
+
+
+@login_required
+@allowed_users(allowed_roles=[roles.ADMIN])
+def MasterExport(request):
+	"""Descarga Orgaun/Movimentu no Departamentu (Excel): bele edita no importa fali."""
+	response = HttpResponse(content_type=XLSX)
+	response['Content-Disposition'] = 'attachment; filename="orgaun_departamentu.xlsx"'
+	master_import.esporta_xlsx().save(response)
+	return response
+
+
+@login_required
+@allowed_users(allowed_roles=[roles.ADMIN])
+def MasterImport(request):
+	"""Importa Orgaun/Movimentu no Departamentu husi Excel (Admin deit). Se iha erru ka "Verifika deit", la rai buat ida."""
+	context = {'group': c_user_group(request.user), 'title': 'Importa Orgaun/Departamentu', 'legend': 'Importa Orgaun/Movimentu no Departamentu (Excel)'}
+	if request.method == 'POST':
+		arkivu = request.FILES.get('arkivu')
+		verifika = request.POST.get('verifika') == 'on'
+		if not arkivu or not arkivu.name.lower().endswith('.xlsx'):
+			messages.error(request, 'Hili file Excel (.xlsx).')
+			return render(request, 'custom/master_import.html', context)
+		try:
+			dados = master_import.lee_xlsx(arkivu)
+		except master_import.FileLaLoos as e:
+			messages.error(request, str(e))
+			return render(request, 'custom/master_import.html', context)
+		r = master_import.importa_atomiku(dados, verifika)
+		context.update({'r': r, 'verifika': verifika})
+		if r['erru']:
+			messages.error(request, f'Import la rai: iha {len(r["erru"])} erru. Hadia no tau fali.')
+		elif verifika:
+			messages.success(request, 'Verifikasaun OK (la rai). Hasai tanda "Verifika deit" atu rai.')
+		else:
+			rai_audit(request, 'Importa Master', arkivu.name[:80], r['org_foun'] + r['org_atualiza'] + r['dep_foun'] + r['dep_atualiza'])
+			messages.success(request, 'Orgaun/Departamentu importa ho susesu.')
+	return render(request, 'custom/master_import.html', context)

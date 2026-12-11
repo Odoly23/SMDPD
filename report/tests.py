@@ -5,7 +5,6 @@ from django.utils import timezone
 from config import roles
 from config.tests import BaseData
 from eventu.models import Eventu, Prezensa
-from kuota.models import Kuota
 from membro.merge import hamutuk
 from membro.models import Membro, Alokasaun, Historia
 from report.views.view_2 import aniversariu_ba, _duplikadu
@@ -64,7 +63,6 @@ class HamutukTests(BaseData):
 		Prezensa.objects.create(eventu=ev1, membro=self.keep, estadu='Prezente')
 		Prezensa.objects.create(eventu=ev1, membro=self.drop, estadu='Falta')      # konflitu: keep mantein
 		Prezensa.objects.create(eventu=ev2, membro=self.drop, estadu='Prezente')
-		Kuota.objects.create(membro=self.drop, tinan=2026, montante=5, data_selu=datetime.date.today())
 		Historia.objects.create(membro=self.drop, membro_nome='Ana Drop', aksaun='Kria')
 		rez = hamutuk(self.keep, self.drop, self.users[roles.SEKRETARIA])
 		self.assertFalse(Membro.objects.filter(pk=self.drop.pk).exists())
@@ -74,7 +72,6 @@ class HamutukTests(BaseData):
 		self.assertEqual(sorted(self.keep.alokasaun.values_list('pozisaun', flat=True)), ['Koordenador', 'Membru'])   # la duplika Membru
 		self.assertEqual(self.keep.alokasaun.filter(pk=a_keep.pk).count(), 1)
 		self.assertEqual(dict(self.keep.prezensa.values_list('eventu__titulu', 'estadu')), {'E1': 'Prezente', 'E2': 'Prezente'})
-		self.assertEqual(self.keep.kuota.count(), 1)
 		self.assertTrue(self.keep.historia.filter(aksaun='Kria').exists())
 		self.assertTrue(self.keep.historia.filter(aksaun='Hamutuk').exists())
 		self.assertIn('nu_eleitoral', rez['kampu'])

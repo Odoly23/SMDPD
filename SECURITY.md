@@ -6,7 +6,7 @@ Dokumentu ne'e rezume proteksaun iha sistema, buat ne'ebé testa ona, konfiguras
 
 | Ameasa | Proteksaun | Tes |
 |---|---|---|
-| Aksesu la autorizadu | URL hotu (inklui admin Django) husi anónimu = redireciona ba login / 403 API; peran ho `allowed_users`; data tuir **área** (`membro_scope`, `alokasaun_scope`, `eventu_ba`, `anunsiu_ba`, `kuota_scope`, entidade: `entitas_ba`) | `tests_audit` (URL × peran) |
+| Aksesu la autorizadu | URL hotu (inklui admin Django) husi anónimu = redireciona ba login / 403 API; peran ho `allowed_users`; data tuir **área** (`membro_scope`, `alokasaun_scope`, `eventu_ba`, `anunsiu_ba`, entidade: `entitas_ba`) | `tests_audit` (URL × peran) |
 | IDOR | ID iha URL = HMAC-SHA256 (`hashed`) **no** verifika área; objetu fora área = 404 | `tests_audit`, `membro/tests*` |
 | Brute force / 'credential stuffing' | Lokdaun 5 tentativa sala/10 min (username+IP) **no** limite IP (30/10 min hotu username; kontador IP la hamoos bainhira login susesu); 2FA mós limitadu; log hotu | `tests_login_aman`, `tests_sesaun` |
 | Roubu konta | Password ≥ 10 karakter + lokdaun, 2FA TOTP = **versaun 2** (kódigu prontu: segredu **enkriptadu**, QR code, kódigu rekuperasaun; defeitu **mate**), password **remata** (180 loron; Admin/Presidente/Sekretaria 90), troka obrigatóriu bainhira reset, sai husi aparelhu hotu, 2FA obrigatóriu ba peran sensitivu (versaun 2, se `DJANGO_2FA_AKTIVU` no `DJANGO_2FA_WAJIBA`) | `tests_login_aman`, `tests_kripto`, `tests_sesaun` |
@@ -19,6 +19,7 @@ Dokumentu ne'e rezume proteksaun iha sistema, buat ne'ebé testa ona, konfiguras
 | CSV/formula injection | Esporta CSV hotu uza `CsvAman` (tau `'` iha oin `= + - @`) | `CsvInjectionTests` |
 | Upload perigozu | JPG/PNG deit (verifika konteúdu), ≤ 2 MB, ≤ 8000 px/25 MP, **re-enkode** (hasai EXIF/GPS, polyglot la funsiona, redús tamañu), naran UUID; Excel: makro rejeita, ZIP boot demais rejeita, formula la ekzekuta | `tests_audit`, `tests_audit_log`, `tests_excel` |
 | Fotu membru (dadus pesoál) | Rai iha `PRIVATE_MEDIA_ROOT` (la públiku); hatudu deit liu view ho login no área | `FotuUploadTests` |
+| **Backup/restaura web** (Admin deit) | password re-konfirma, `RESTAURA`, kopia seguransa antes, validasaun file (.sql lee ho authorizer SQLite: la bele ATTACH/PRAGMA/trigger/view), tolak backup sein Admin, auditoria (`Backup Descarga/Restaura/sala`) | `tests_backup` |
 | **Dadus sai barak** (esporta/imprime) | **Auditoria** (`AuditLog`: ema ida, saida, kuantu, IP, bainhira) no **limite 20/oras/uzuáriu** (CSV no kartaun); pájina Auditoria ba Admin no Presidente; esporta CSV/kartaun hotu **deit Sekretaria Orgaun + Sekretaria Nasionál**; Presidente Partidu hare rekap deit | `tests_audit_log` |
 | Asaun sensitivu | Auditoria: importa membru/wilayah, reset password/2FA, kria/edita uzuáriu, data master, troka logo | `tests_audit_log` |
 | Open redirect | `next` login valida host; redirect notifikasaun bloku `//`, `\`, `https:` | `RedirectSeguruTests` |

@@ -67,6 +67,7 @@ def _menu(request, group):
 		items.append(_item(request, 'Log Login', 'fa-shield', 'user-log'))
 		items.append(_item(request, 'Auditoria', 'fa-eye', 'user-audit'))
 		items.append(_item(request, 'Historia', 'fa-history', 'historia-list'))
+		items.append(_item(request, 'Backup', 'fa-hdd-o', 'backup-index'))
 		return items
 	if group == roles.PRESIDENTE:
 		# Presidente partidu: REKAP deit (total, grafik, mapa, painel struktura). Laiha lista/detallu membru, esporta, aprovasaun.
@@ -74,7 +75,6 @@ def _menu(request, group):
 		items.append(_grupu(request, 'Atividade', 'fa-flag-checkered', [
 			_item(request, 'Anunsiu', 'fa-bullhorn', 'anunsiu-list'),
 			_item(request, 'Eventu', 'fa-calendar', 'eventu-list'),
-			_item(request, 'Rezumu Kuota', 'fa-money', 'kuota-rezumu'),
 		]))
 		items.append(_grupu(request, 'Relatoriu', 'fa-table', [
 			_item(request, 'Relatoriu Membru', 'fa-table', 'report-dash'),
@@ -95,7 +95,6 @@ def _menu(request, group):
 		items.append(_grupu(request, 'Atividade', 'fa-flag-checkered', [
 			_item(request, 'Anunsiu', 'fa-bullhorn', 'anunsiu-list', names=('anunsiu-list', 'anunsiu-add', 'anunsiu-update')),
 			_item(request, 'Eventu', 'fa-calendar', 'eventu-list', names=('eventu-list', 'eventu-add', 'eventu-detail', 'eventu-update', 'prezensa-foti')),
-			_item(request, 'Kuota', 'fa-money', 'kuota-list', names=('kuota-list', 'kuota-add', 'kuota-rezumu')),
 		]))
 		items.append(_grupu(request, 'Relatoriu', 'fa-table', [
 			_item(request, 'Relatoriu Membru', 'fa-table', 'report-dash'),

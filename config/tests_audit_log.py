@@ -79,10 +79,9 @@ class AuditEsportaTests(BaseData):
 		self.assertEqual(r.status_code, 302)
 		self.assertEqual(self.client.get(reverse('membro-kartaun-hotu')).status_code, 200)            # pájina previa la blokeia
 
-	def test_kuota_no_rekursu_no_prezensa_rai_audit(self):
+	def test_rekursu_rai_audit(self):
 		self.get(roles.SEKRETARIA, reverse('report-rekursu'), export='csv')
-		self.get(roles.SEKRETARIA, reverse('kuota-list'), export='csv')
-		self.assertEqual(AuditLog.objects.filter(aksaun='Esporta CSV').count(), 2)
+		self.assertEqual(AuditLog.objects.filter(aksaun='Esporta CSV').count(), 1)
 
 	@override_settings(SPBD_2FA_AKTIVU=True)
 	def test_asaun_seluk_rai_audit(self):

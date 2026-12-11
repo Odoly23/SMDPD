@@ -18,7 +18,7 @@ Pozisaun hotu (liu Membru) ida de'it ba unidade ida ho estatutu ativu. Konfigura
 | Peran | Área | Direitu |
 |---|---|---|
 | Admin | — | Jere uzuáriu, data master (munisipiu, postu, suku, aldeia, departamentu, orgaun/movimentu), historia. La hare data membru. |
-| Presidente Nasionál (Presidente Partidu) | Nasionál | **Rekapitulasaun deit**: total, grafik, mapa, Painel Struktura, Anunsiu/Eventu/Rezumu Kuota. **La bele** hare lista/naran/detallu membru, esporta, aprova ka edita |
+| Presidente Nasionál (Presidente Partidu) | Nasionál | **Rekapitulasaun deit**: total, grafik, mapa, Painel Struktura, Anunsiu/Eventu. **La bele** hare lista/naran/detallu membru, esporta, aprova ka edita |
 | Sekretaria Nasionál | Nasionál | Hare hotu, **input/edita no esporta** membru (CSV, kartaun), aloka pozisaun iha nivel hotu |
 | Presidente Departamentu | Departamentu ida | Hare membru departamentu, aloka pozisaun iha departamentu rasik |
 | Koordenador Departamentu | Departamentu ida | Hare membru departamentu |
@@ -64,8 +64,9 @@ Linha hotu tenke loos; se iha erru ida, laiha buat ida mak rai. Dadus pesoál me
 
 - **Anunsiu** (`/anunsiu/`): komunikadu husi lideransa ba PLP tomak, munisipiu, orgaun/movimentu ka departamentu. Kria: Presidente/Sekretaria Nasionál (hotu), Presidente Orgaun, Presidente Departamentu no Koordenador Munisipal (unidade rasik). Uzuáriu iha audiens simu notifikasaun; anunsiu hatudu iha Varanda; bele marka *importante* no iha data validu.
 - **Eventu no Prezensa** (`/eventu/`): reuniaun, formasaun, kongresu, kampaña. Área eventu = área ema ne'ebé kria; eventu nasionál hare hotu. **Foti prezensa** ho lista (buka + paginasaun, Prezente/Lisensa/Falta, tanda hotu), **prezensa rápidu** ho nu. eleitoral, esporta CSV; istória prezensa hatudu iha detalha membru.
-- **Kuota membru** (`/kuota/`): rejistu kuota (USD) ba tinan ida, rezumu (total, % selu, tuir munisipiu no orgaun) no lista membru ne'ebé seidauk selu (esporta CSV).
-- **Kualidade Dadus** (`/report/kualidade/`): persentajen dadus kompletu tuir kampu/munisipiu/orgaun, lista membru ne'ebé falta dadus no **deteta duplikadu** (naran hanesan/parese, nu. telemovel/BI hanesan). Presidente/Sekretaria Nasionál bele **hamutuk** membru duplikadu (pozisaun, prezensa, kuota, historia no login tama ba membru ne'ebé mantein).
+- **Backup no Restaura** (Admin deit, menu *Backup*, `/user/backup/`): descarga database ho formatu **.json** (Django dumpdata) ka **.sql** (SQLite/MySQL) no restaura husi .json (.sql: SQLite). Presiza password Admin; restaura presiza hakerek `RESTAURA`, halo kopia seguransa automátiku iha `private_media/backups/` (rai 5 ikus), tolak file ne'ebé la iha konta Admin ka la mai husi sistema. Fotu membru la inklui (uza `deploy/backup.sh`).
+- **Importa Orgaun/Departamentu** (Admin deit, Data Master → Orgaun/Movimentu ka Departamentu): Excel ho folha `Orgaun` no `Departamentu`, ho *Verifika deit*; wilayah iha Data Master → Munisipiu..Aldeia.
+- **Kualidade Dadus** (`/report/kualidade/`): persentajen dadus kompletu tuir kampu/munisipiu/orgaun, lista membru ne'ebé falta dadus no **deteta duplikadu** (naran hanesan/parese, nu. telemovel/BI hanesan). Presidente/Sekretaria Nasionál bele **hamutuk** membru duplikadu (pozisaun, prezensa, historia no login tama ba membru ne'ebé mantein).
 - **Aniversariu** (`/report/aniversariu/`) no widget iha Varanda; grafik **rejistu foun 12 fulan ikus**.
 - **Seguransa**: password foun (husi Admin ka husi "Kria login") tenke troka bainhira login; tentativa login sala limitadu (5 dala / 10 minutu ba username + IP).
 

@@ -1,0 +1,56 @@
+{% extends "main/layout.html" %}
+{% block content %}
+<div class="alert alert-warning">
+	<i class="fa fa-exclamation-triangle"></i> File backup iha <strong>dadus pesoál</strong> (membru, hash password). Rai iha fatin seguru, la fahe, no hamoos kopia ne'ebé la presiza. Fotu membru <strong>la inklui</strong> iha .json/.sql (uza <code>deploy/backup.sh</code> ba fotu no logo).
+</div>
+<div class="row">
+	<div class="col-lg-6 mb-4">
+		<div class="card h-100">
+			<div class="card-header"><i class="fa fa-download"></i> Backup (descarga)</div>
+			<div class="card-body">
+				<form method="post" action="{% url 'backup-descarga' %}">{% csrf_token %}
+					<div class="form-group">
+						<label>Formatu</label>
+						<div class="form-check"><input class="form-check-input" type="radio" name="formatu" id="f_json" value="json" checked><label class="form-check-label" for="f_json">.json (portavel, Django dumpdata)</label></div>
+						<div class="form-check"><input class="form-check-input" type="radio" name="formatu" id="f_sql" value="sql"{% if not sql_bele %} disabled{% endif %}><label class="form-check-label" for="f_sql">.sql (SQLite/MySQL dump)</label></div>
+					</div>
+					<div class="form-group">
+						<label for="pw_d">Password ita-nia</label>
+						<input type="password" class="form-control" id="pw_d" name="password" autocomplete="current-password" required>
+					</div>
+					<button class="btn btn-primary" type="submit"><i class="fa fa-download"></i> Descarga Backup</button>
+				</form>
+			</div>
+		</div>
+	</div>
+	<div class="col-lg-6 mb-4">
+		<div class="card h-100 border-danger">
+			<div class="card-header bg-danger text-white"><i class="fa fa-upload"></i> Restaura (SUBSTITUI dadus hotu)</div>
+			<div class="card-body">
+				<p class="small">Restaura <strong>hamoos dadus agora</strong> no troka ho file backup. Sistema halo kopia seguransa automátiku molok. Backup tenke iha konta Admin ativu. Depois restaura, tama fali.</p>
+				<form method="post" action="{% url 'backup-restaura' %}" enctype="multipart/form-data">{% csrf_token %}
+					<div class="form-group">
+						<label for="arkivu">File (.json{% if restaura_sql_bele %} ka .sql{% endif %}, to'o 200 MB)</label>
+						<input type="file" class="form-control-file" id="arkivu" name="arkivu" accept=".json{% if restaura_sql_bele %},.sql{% endif %}" required>
+					</div>
+					<div class="form-group">
+						<label for="konfirma">Hakerek <code>{{ konfirma }}</code> atu konfirma</label>
+						<input type="text" class="form-control" id="konfirma" name="konfirma" autocomplete="off" required>
+					</div>
+					<div class="form-group">
+						<label for="pw_r">Password ita-nia</label>
+						<input type="password" class="form-control" id="pw_r" name="password" autocomplete="current-password" required>
+					</div>
+					<button class="btn btn-danger" type="submit"><i class="fa fa-upload"></i> Restaura</button>
+				</form>
+				{% if not restaura_sql_bele %}<p class="text-gray small mt-2 mb-0">Restaura .sql husi web deit ba SQLite. Ba MySQL uza .json.</p>{% endif %}
+			</div>
+		</div>
+	</div>
+</div>
+{% if kopia_seguransa %}
+<div class="card mb-4"><div class="card-header">Kopia seguransa antes restaura (iha servidór, <code>private_media/backups/</code>)</div>
+	<ul class="list-group list-group-flush">{% for k in kopia_seguransa %}<li class="list-group-item small">{{ k }}</li>{% endfor %}</ul>
+</div>
+{% endif %}
+{% endblock %}

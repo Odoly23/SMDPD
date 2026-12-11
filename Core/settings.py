@@ -40,7 +40,6 @@ INSTALLED_APPS = [
 	'notif.apps.NotifConfig',
 	'anunsiu.apps.AnunsiuConfig',
 	'eventu.apps.EventuConfig',
-	'kuota.apps.KuotaConfig',
 	'report.apps.ReportConfig',
 ]
 

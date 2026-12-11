@@ -68,9 +68,9 @@ class PermissionTests(BaseData):
 				self.assertEqual(self.status(role, 'struktura-list', slug), 200, (role, slug))
 
 	def test_presidente_partidu_rekap_deit(self):
-		for name in ('home', 'report-dash', 'report-chart', 'notif-list', 'struktura-painel', 'kuota-rezumu', 'anunsiu-list', 'eventu-list', 'user-audit'):
+		for name in ('home', 'report-dash', 'report-chart', 'notif-list', 'struktura-painel', 'anunsiu-list', 'eventu-list', 'user-audit'):
 			self.assertEqual(self.status(roles.PRESIDENTE, name), 200, name)
-		for name in ('membro-list', 'membro-add', 'aprovasaun-list', 'report-rekursu', 'report-kualidade', 'report-aniversariu', 'kuota-list',
+		for name in ('membro-list', 'membro-add', 'aprovasaun-list', 'report-rekursu', 'report-kualidade', 'report-aniversariu',
 				'membro-kartaun-hotu', 'membro-import', 'historia-list', 'membro-hamutuk'):
 			self.assertEqual(self.status(roles.PRESIDENTE, name), 403, name)
 		self.assertEqual(self.status(roles.PRESIDENTE, 'struktura-list', 'nasional'), 403)

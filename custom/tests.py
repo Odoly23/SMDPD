@@ -1,3 +1,5 @@
+from config import roles
+from config.tests import BaseData
 from django.core.management import call_command
 from django.test import TestCase
 from custom.models import Municipality, AdministrativePost, Village, Aldeia
@@ -38,3 +40,45 @@ class ImportWilayahTests(TestCase):
 	def test_dry_run_la_rai(self):
 		self.jalan('--dry-run')
 		self.assertEqual(Aldeia.objects.count(), 0)
+
+
+class MasterImportTests(BaseData):
+	def xlsx(self, org, dep):
+		from io import BytesIO
+		from django.core.files.uploadedfile import SimpleUploadedFile
+		from openpyxl import Workbook
+		wb = Workbook()
+		ws = wb.active; ws.title = 'Orgaun'
+		ws.append(['code', 'name', 'titulu', 'sede'])
+		for r in org: ws.append(r)
+		wd = wb.create_sheet('Departamentu'); wd.append(['orgaun_code', 'code', 'name'])
+		for r in dep: wd.append(r)
+		b = BytesIO(); wb.save(b)
+		return SimpleUploadedFile('m.xlsx', b.getvalue())
+
+	def test_admin_deit(self):
+		from django.urls import reverse
+		for role in (roles.SEKRETARIA, roles.PRESIDENTE, roles.PRES_ORG, roles.SEKR_ORG):
+			self.login(role)
+			self.assertEqual(self.client.get(reverse('master-import')).status_code, 403, role)
+			self.assertEqual(self.client.get(reverse('master-export')).status_code, 403, role)
+		self.login(roles.ADMIN)
+		self.assertEqual(self.client.get(reverse('master-import')).status_code, 200)
+		self.assertEqual(self.client.get(reverse('master-export')).status_code, 200)
+
+	def test_verifika_la_rai_no_importa_atomiku(self):
+		from django.urls import reverse
+		from custom.models import Organizasaun, Departamentu
+		self.login(roles.ADMIN)
+		f = lambda: self.xlsx([['NEW', 'Orgaun Foun', '', ''], ['OJP', 'Juventude Foun', '', '']], [['', 'ICT', 'Informatika'], ['NEW', 'FIN', 'Finansas Foun']])
+		self.client.post(reverse('master-import'), {'arkivu': f(), 'verifika': 'on'})
+		self.assertFalse(Organizasaun.objects.filter(code='NEW').exists())          # verifika deit
+		r = self.client.post(reverse('master-import'), {'arkivu': f()})
+		self.assertTrue(Organizasaun.objects.filter(code='NEW').exists())
+		self.assertEqual(Organizasaun.objects.get(code='OJP').name, 'Juventude Foun')   # atualiza tuir kódigu
+		self.assertTrue(Departamentu.objects.filter(organizasaun__isnull=True, code='ICT').exists())
+		self.assertTrue(Departamentu.objects.filter(organizasaun__code='NEW', code='FIN').exists())
+		# erru: tudu la rai
+		bad = self.xlsx([['ZZZ', 'Sei la rai', '', '']], [['LAIHA', 'X1', 'Sala']])
+		self.client.post(reverse('master-import'), {'arkivu': bad})
+		self.assertFalse(Organizasaun.objects.filter(code='ZZZ').exists())

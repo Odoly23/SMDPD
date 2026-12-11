@@ -183,18 +183,13 @@ class CsvInjectionTests(BaseData):
 		self.assertIn("'@SUM", txt)
 		self.assertIn("'-2+3", txt)
 
-	def test_export_kuota_no_prezensa(self):
+	def test_export_prezensa(self):
 		import datetime
 		from django.utils import timezone
 		from eventu.models import Eventu, Prezensa
-		from kuota.models import Kuota
-		Kuota.objects.create(membro=self.m1, tinan=datetime.date.today().year, montante=5, data_selu=datetime.date.today(), nota='=1+1')
 		ev = Eventu.objects.create(titulu='=cmd|calc', data_hahu=timezone.now(), kria_husi=self.users[roles.SEKRETARIA])
 		Prezensa.objects.create(eventu=ev, membro=self.m1, estadu='Prezente')
 		self.client.force_login(self.users[roles.SEKRETARIA])
-		k = self.client.get(reverse('kuota-list'), {'export': 'csv'}).content.decode('utf-8')
-		self.assertIn("'=HYPERLINK", k)
-		self.assertIn("'=1+1", k)
 		p = self.client.get(reverse('prezensa-csv', args=[ev.pk])).content.decode('utf-8')
 		self.assertIn("'=cmd|calc", p)
 		self.assertIn("'=HYPERLINK", p)
@@ -216,7 +211,6 @@ class XssTests(BaseData):
 		from anunsiu.models import Anunsiu
 		from custom.models import Departamentu
 		from eventu.models import Eventu
-		from kuota.models import Kuota
 		from membro.models import Alokasaun
 		from notif.models import Notifikasaun
 		Membro.objects.filter(pk=self.m1.pk).update(nome=XSS, address=XSS, area_estudu=XSS, esperensia=XSS, kontribuisaun=XSS, servisu_fatin=XSS,
@@ -230,7 +224,6 @@ class XssTests(BaseData):
 		Anunsiu.objects.create(titulu=XSS, mensagem=XSS, kria_husi=self.users[roles.SEKRETARIA])
 		ev = Eventu.objects.create(titulu=XSS, fatin=XSS, deskrisaun=XSS, data_hahu=timezone.now() + datetime.timedelta(days=1), kria_husi=self.users[roles.SEKRETARIA])
 		self.ev = ev
-		Kuota.objects.create(membro=self.m1, tinan=datetime.date.today().year, montante=1, data_selu=datetime.date.today(), nota=XSS)
 		Notifikasaun.objects.create(user=self.users[roles.SEKRETARIA], mesaun=XSS, url='/')
 		self.m1.historia.create(membro_nome=XSS, aksaun='Kria', detalhe=XSS)
 
@@ -239,9 +232,9 @@ class XssTests(BaseData):
 		paginas = [reverse('home'), reverse('membro-list'), reverse('membro-detail', args=[self.m1.hashed]), reverse('membro-kartaun', args=[self.m1.hashed]),
 			reverse('struktura-painel'), reverse('struktura-list', args=['departamentu']), reverse('struktura-list', args=['organizasaun']),
 			reverse('report-dash'), reverse('report-rekursu') + f'?orgaun={self.org.pk}&hotu=1', reverse('report-kualidade'), reverse('report-aniversariu') + '?dias=30',
-			reverse('kuota-list'), reverse('kuota-rezumu'), reverse('eventu-list'), reverse('eventu-detail', args=[self.ev.pk]),
+			reverse('eventu-list'), reverse('eventu-detail', args=[self.ev.pk]),
 			reverse('prezensa-foti', args=[self.ev.pk]), reverse('anunsiu-list'), reverse('notif-list'), reverse('historia-list'),
-			reverse('membro-list') + '?q=' + XSS, reverse('kuota-list') + '?q=' + XSS, reverse('membro-search') + '?q=script']
+			reverse('membro-list') + '?q=' + XSS, reverse('membro-search') + '?q=script']
 		for url in paginas:
 			r = self.client.get(url)
 			self.assertEqual(r.status_code, 200, url)

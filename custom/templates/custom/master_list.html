@@ -10,6 +10,10 @@
 				<a class="btn btn-sm btn-outline-success mb-3" href="{% url 'wilayah-import' %}"><i class="fa fa-upload"></i> Importa Wilayah (Excel)</a>
 				<a class="btn btn-sm btn-outline-secondary mb-3" href="{% url 'wilayah-export' %}"><i class="fa fa-file-excel-o"></i> Descarga Excel</a>
 				{% endif %}
+				{% if tipu == 'departamentu' or tipu == 'organizasaun' %}
+				<a class="btn btn-sm btn-outline-success mb-3" href="{% url 'master-import' %}"><i class="fa fa-upload"></i> Importa Orgaun/Departamentu (Excel)</a>
+				<a class="btn btn-sm btn-outline-secondary mb-3" href="{% url 'master-export' %}"><i class="fa fa-file-excel-o"></i> Descarga Excel</a>
+				{% endif %}
 				{% if tipu == 'postu' or tipu == 'suku' or tipu == 'aldeia' %}
 				<p class="text-gray"><small>Postu, suku no aldeia tenke rejista iha ne'e molok halo input membru.</small></p>
 				{% endif %}

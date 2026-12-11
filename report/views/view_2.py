@@ -115,7 +115,7 @@ def _duplikadu(qs, limite=40):
 @login_required
 @allowed_users(allowed_roles=MERGE_ROLES)
 def MembroHamutuk(request):
-	"""Tela hamutuk membru duplikadu: hili ida atu mantein, seluk hamoos (dadus, pozisaun, kuota, prezensa tama ba ida mantein)."""
+	"""Tela hamutuk membru duplikadu: hili ida atu mantein, seluk hamoos (dadus, pozisaun, prezensa tama ba ida mantein)."""
 	group = c_user_group(request.user)
 	a = get_object_or_404(membro_scope(request.user), hashed=request.GET.get('a') or request.POST.get('a'))
 	b = get_object_or_404(membro_scope(request.user), hashed=request.GET.get('b') or request.POST.get('b'))
@@ -129,7 +129,7 @@ def MembroHamutuk(request):
 		else:
 			keep, drop = (a, b) if keep_h == a.hashed else (b, a)
 			rez = hamutuk(keep, drop, request.user)
-			messages.success(request, f'Hamutuk ona ba {keep.nome}. Pozisaun: {rez["pozisaun"]}, prezensa: {rez["prezensa"]}, kuota: {rez["kuota"]}.')
+			messages.success(request, f'Hamutuk ona ba {keep.nome}. Pozisaun: {rez["pozisaun"]}, prezensa: {rez["prezensa"]}.')
 			return redirect('membro-detail', keep.hashed)
 	campos = [(label, getattr(a, c), getattr(b, c)) for c, label in [
 		('nome', 'Naran'), ('nu_eleitoral', 'Nu. Eleitoral'), ('date_of_birth', 'Data Moris'), ('sex', 'Sexu'), ('telefone', 'Telemovel'), ('email', 'Email'),
