@@ -31,44 +31,44 @@ class AuditEsportaTests(BaseData):
 		return self.client.get(url, params)
 
 	def test_esporta_csv_rai_audit(self):
-		r = self.get(roles.PRESIDENTE, reverse('membro-list'), export='csv', sex='Mane')
+		r = self.get(roles.SEKRETARIA, reverse('membro-list'), export='csv', sex='Mane')
 		self.assertEqual(r.status_code, 200)
 		self.assertIn('text/csv', r['Content-Type'])
 		a = AuditLog.objects.get(aksaun='Esporta CSV')
-		self.assertEqual((a.username, a.total, a.user), (roles.PRESIDENTE, 2, self.users[roles.PRESIDENTE]))
+		self.assertEqual((a.username, a.total, a.user), (roles.SEKRETARIA, 2, self.users[roles.SEKRETARIA]))
 		self.assertIn('sex=Mane', a.detallu)
 
 	def test_lista_normál_la_rai_audit(self):
-		self.get(roles.PRESIDENTE, reverse('membro-list'))
+		self.get(roles.SEKRETARIA, reverse('membro-list'))
 		self.assertFalse(AuditLog.objects.exists())
 
 	@override_settings(ESPORTA_MAKSIMU_ORA=2)
 	def test_limite_esporta_kada_oras(self):
 		for _ in range(2):
-			self.assertEqual(self.get(roles.PRESIDENTE, reverse('membro-list'), export='csv').status_code, 200)
-		r = self.get(roles.PRESIDENTE, reverse('membro-list'), export='csv')
+			self.assertEqual(self.get(roles.SEKRETARIA, reverse('membro-list'), export='csv').status_code, 200)
+		r = self.get(roles.SEKRETARIA, reverse('membro-list'), export='csv')
 		self.assertEqual(r.status_code, 302)                                    # la fo dadus
 		self.assertNotIn('text/csv', r.get('Content-Type', ''))
 		self.assertTrue(AuditLog.objects.filter(aksaun='Esporta bloku').exists())
 		self.assertContains(self.client.get(reverse('membro-list')), 'limite')
-		self.assertEqual(self.get(roles.SEKRETARIA, reverse('membro-list'), export='csv').status_code, 200)       # uzuáriu seluk la afeta
+		self.assertEqual(self.get(roles.SEKR_ORG, reverse('membro-list'), export='csv').status_code, 200)       # uzuáriu seluk la afeta
 
 	@override_settings(ESPORTA_MAKSIMU_ORA=2)
 	def test_entrada_antigu_la_konta(self):
 		for _ in range(2):
-			AuditLog.objects.create(user=self.users[roles.PRESIDENTE], username='x', aksaun='Esporta CSV')
+			AuditLog.objects.create(user=self.users[roles.SEKRETARIA], username='x', aksaun='Esporta CSV')
 		AuditLog.objects.update(datetime=timezone.now() - timedelta(hours=2))
-		self.assertFalse(liu_limite(self.users[roles.PRESIDENTE]))
-		self.assertEqual(self.get(roles.PRESIDENTE, reverse('membro-list'), export='csv').status_code, 200)
+		self.assertFalse(liu_limite(self.users[roles.SEKRETARIA]))
+		self.assertEqual(self.get(roles.SEKRETARIA, reverse('membro-list'), export='csv').status_code, 200)
 
 	@override_settings(ESPORTA_MAKSIMU_ORA=0)
 	def test_limite_bele_taka(self):
 		for _ in range(5):
-			self.assertEqual(self.get(roles.PRESIDENTE, reverse('membro-list'), export='csv').status_code, 200)
+			self.assertEqual(self.get(roles.SEKRETARIA, reverse('membro-list'), export='csv').status_code, 200)
 
 	@override_settings(ESPORTA_MAKSIMU_ORA=2)
 	def test_imprime_kartaun_konta_ba_limite(self):
-		self.login(roles.PRESIDENTE)
+		self.login(roles.SEKRETARIA)
 		self.client.get(reverse('membro-kartaun', args=[self.m1.hashed]))                               # hare deit: la konta
 		self.assertFalse(AuditLog.objects.exists())
 		self.client.get(reverse('membro-kartaun', args=[self.m1.hashed]), {'cetak': 1})
@@ -80,8 +80,8 @@ class AuditEsportaTests(BaseData):
 		self.assertEqual(self.client.get(reverse('membro-kartaun-hotu')).status_code, 200)            # pájina previa la blokeia
 
 	def test_kuota_no_rekursu_no_prezensa_rai_audit(self):
-		self.get(roles.PRESIDENTE, reverse('report-rekursu'), export='csv')
-		self.get(roles.PRESIDENTE, reverse('kuota-list'), export='csv')
+		self.get(roles.SEKRETARIA, reverse('report-rekursu'), export='csv')
+		self.get(roles.SEKRETARIA, reverse('kuota-list'), export='csv')
 		self.assertEqual(AuditLog.objects.filter(aksaun='Esporta CSV').count(), 2)
 
 	@override_settings(SPBD_2FA_AKTIVU=True)
@@ -96,7 +96,7 @@ class AuditEsportaTests(BaseData):
 
 class AuditHaree(BaseData):
 	def test_deit_admin_no_presidente(self):
-		AuditLog.objects.create(user=self.users[roles.PRESIDENTE], username='presidente', aksaun='Esporta CSV', detallu='Lista', total=5)
+		AuditLog.objects.create(user=self.users[roles.SEKRETARIA], username='sekretaria', aksaun='Esporta CSV', detallu='Lista', total=5)
 		for role in (roles.ADMIN, roles.PRESIDENTE):
 			self.login(role)
 			r = self.client.get(reverse('user-audit'))

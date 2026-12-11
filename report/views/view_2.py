@@ -19,7 +19,7 @@ from membro.models import Membro
 from membro.utils import log_historia
 
 POR_HALAMAN = 30
-MERGE_ROLES = [roles.PRESIDENTE, roles.SEKRETARIA]
+MERGE_ROLES = [roles.SEKRETARIA]
 KAMPU_UTAMA = [('nu_eleitoral', 'Nu. Eleitoral'), ('date_of_birth', 'Data Moris'), ('aldeia', 'Aldeia / Área'), ('telefone', 'Telemovel'),
 	('email', 'Email'), ('image', 'Fotu'), ('nivel_edukasaun', 'Nivel Estudu')]
 
@@ -38,7 +38,7 @@ def _kompletu_q(campo):
 
 
 @login_required
-@allowed_users(allowed_roles=roles.VIEW_ROLES)
+@allowed_users(allowed_roles=roles.MEMBRO_ROLES)
 def Kualidade(request):
 	"""Kualidade dadus membru: persentajen kompletu, lista ne'ebé falta, no posibilidade duplikadu."""
 	group = c_user_group(request.user)
@@ -140,7 +140,7 @@ def MembroHamutuk(request):
 
 
 @login_required
-@allowed_users(allowed_roles=roles.VIEW_ROLES)
+@allowed_users(allowed_roles=roles.MEMBRO_ROLES)
 def Aniversariu(request):
 	"""Membru ne'ebé aniversariu iha loron oin mai (7 ka 30 loron)."""
 	group = c_user_group(request.user)

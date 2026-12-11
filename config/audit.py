@@ -30,6 +30,16 @@ def liu_limite(user):
 	return AuditLog.objects.filter(user=user, aksaun__in=AKSAUN_LIMITE, datetime__gte=desde).count() >= maks
 
 
+def tolak_esporta(request):
+	"""403 se peran la iha direitu esporta (deit EXPORT_ROLES = Sekretaria Nasionál no Sekretaria Orgaun/Movimentu); None se OK."""
+	from django.shortcuts import render
+	from config import roles
+	from config.user_utils import c_user_group
+	if c_user_group(request.user) not in roles.EXPORT_ROLES:
+		return render(request, 'home/403.html', status=403)
+	return None
+
+
 def bloku_esporta(request):
 	"""None se OK; se liu limite: rai audit 'Esporta bloku' no retorna redirect (la fo dadus)."""
 	if not liu_limite(request.user):

@@ -17,7 +17,7 @@ from membro.forms import MembroForm
 from membro.models import Membro, Alokasaun
 from membro.akun import sinkroniza_login, desativa_login
 from membro.kartaun import data_kartaun
-from config.audit import bloku_esporta, rai_audit
+from config.audit import bloku_esporta, rai_audit, tolak_esporta
 from membro.utils import snapshot, diff_snapshot, log_historia, apply_filters, export_csv
 from notif.utils import notif_aprovador
 
@@ -25,12 +25,15 @@ POR_HALAMAN = 25
 
 
 @login_required
-@allowed_users(allowed_roles=roles.VIEW_ROLES)
+@allowed_users(allowed_roles=roles.MEMBRO_ROLES)
 def MembroList(request):
 	group = c_user_group(request.user)
 	objects = membro_scope(request.user).select_related('municipality', 'post', 'village', 'aldeia', 'organizasaun')
 	objects = apply_filters(objects, request.GET)
 	if request.GET.get('export') == 'csv':
+		tolak = tolak_esporta(request)
+		if tolak:
+			return tolak
 		bloku = bloku_esporta(request)
 		if bloku:
 			return bloku
@@ -49,7 +52,7 @@ def MembroList(request):
 
 
 @login_required
-@allowed_users(allowed_roles=roles.VIEW_ROLES)
+@allowed_users(allowed_roles=roles.MEMBRO_ROLES)
 def MembroDetail(request, hashid):
 	group = c_user_group(request.user)
 	obj = get_object_or_404(membro_scope(request.user), hashed=hashid)
@@ -80,7 +83,7 @@ def MembroAdd(request):
 			instance.user = request.user
 			instance.save()
 			log_historia(request.user, instance, 'Kria', f'Membru foun: {instance}')
-			notif_aprovador(f'Membru foun hein aprovasaun: {instance.nome}', f'/membro/{instance.hashed}/')
+			notif_aprovador(f'Membru foun hein aprovasaun: {instance.nome}', f'/membro/{instance.hashed}/', instance.organizasaun_id)
 			messages.success(request, 'Membru foun aumenta ona. Hein aprovasaun.')
 			duplikadu = Membro.objects.filter(nome__iexact=instance.nome, date_of_birth=instance.date_of_birth).exclude(pk=instance.pk)
 			if duplikadu.exists():
@@ -118,7 +121,7 @@ def MembroUpdate(request, hashid):
 			instance.save()
 			log_historia(request.user, instance, 'Edita', diff_snapshot(old, snapshot(instance)) or 'Fotu troka')
 			sinkroniza_login(instance)
-			notif_aprovador(f'Data membru atualiza, hein aprovasaun foun: {instance.nome}', f'/membro/{instance.hashed}/')
+			notif_aprovador(f'Data membru atualiza, hein aprovasaun foun: {instance.nome}', f'/membro/{instance.hashed}/', instance.organizasaun_id)
 			messages.success(request, 'Data membru atualiza ona. Hein aprovasaun foun.')
 			return redirect('membro-detail', hashid)
 	else:
@@ -174,7 +177,7 @@ def _kartaun_umum():
 
 
 @login_required
-@allowed_users(allowed_roles=roles.VIEW_ROLES)
+@allowed_users(allowed_roles=roles.MEMBRO_ROLES)
 def MembroKartaun(request, hashid):
 	"""Kartaun membru (ID card) ne'ebé bele imprime. Deit ba membru aprovadu."""
 	obj = get_object_or_404(membro_scope(request.user).select_related('organizasaun'), hashed=hashid, aprovasaun='Aprovadu')
@@ -199,7 +202,7 @@ KARTAUN_POR_HALAMAN = 100
 
 
 @login_required
-@allowed_users(allowed_roles=roles.VIEW_ROLES)
+@allowed_users(allowed_roles=roles.EXPORT_ROLES)
 def MembroKartaunHotu(request):
 	"""Imprime kartaun membru aprovadu hotu (tuir filtru lista no área user) iha folha A4: 10 kartaun kada folha."""
 	objects = apply_filters(membro_scope(request.user).filter(aprovasaun='Aprovadu'), request.GET).select_related(
@@ -236,7 +239,7 @@ def MembroKartaunHotu(request):
 
 
 @login_required
-@allowed_users(allowed_roles=roles.VIEW_ROLES)
+@allowed_users(allowed_roles=roles.MEMBRO_ROLES)
 def MembroFotu(request, hashid):
 	"""Fotu membru (storage privadu): deit ba uzuáriu ne'ebé bele hare membru ne'e (área/peran)."""
 	import mimetypes

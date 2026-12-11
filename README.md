@@ -18,20 +18,21 @@ Pozisaun hotu (liu Membru) ida de'it ba unidade ida ho estatutu ativu. Konfigura
 | Peran | Área | Direitu |
 |---|---|---|
 | Admin | — | Jere uzuáriu, data master (munisipiu, postu, suku, aldeia, departamentu, orgaun/movimentu), historia. La hare data membru. |
-| Presidente Nasionál | Nasionál | Hare hotu, **aprova/rejeita/hamoos** membru, aloka pozisaun iha nivel hotu |
-| Sekretaria Nasionál | Nasionál | Hare hotu, input/edita membru, aloka pozisaun iha nivel hotu |
+| Presidente Nasionál (Presidente Partidu) | Nasionál | **Rekapitulasaun deit**: total, grafik, mapa, Painel Struktura, Anunsiu/Eventu/Rezumu Kuota. **La bele** hare lista/naran/detallu membru, esporta, aprova ka edita |
+| Sekretaria Nasionál | Nasionál | Hare hotu, **input/edita no esporta** membru (CSV, kartaun), aloka pozisaun iha nivel hotu |
 | Presidente Departamentu | Departamentu ida | Hare membru departamentu, aloka pozisaun iha departamentu rasik |
 | Koordenador Departamentu | Departamentu ida | Hare membru departamentu |
 | Koordenador Munisipal / Postu Administrativu / Suku / Aldeia | Área rasik | Input, edita no hare membru iha área rasik |
-| Presidente Orgaun/Movimentu | Orgaun/Movimentu ida | Hare membru orgaun, aloka pozisaun iha orgaun no nia departamentu, kria login ba Vice/Sekretaria/Koordenador |
-| Sekretaria / Koordenador Orgaun/Movimentu | Orgaun/Movimentu ida | Input, edita no hare membru orgaun rasik |
+| Presidente Orgaun/Movimentu | Orgaun/Movimentu ida | **Aprova/rejeita/hamoos** membru orgaun rasik deit, hare membru orgaun, aloka pozisaun iha orgaun no nia departamentu, kria login ba Vice/Sekretaria/Koordenador |
+| Sekretaria Orgaun/Movimentu | Orgaun/Movimentu ida | **Input, edita no esporta** membru orgaun rasik |
+| Koordenador Orgaun/Movimentu | Orgaun/Movimentu ida | Input, edita no hare membru orgaun rasik (la esporta) |
 | Vice Orgaun/Movimentu | Orgaun/Movimentu ida | Hare membru orgaun rasik |
 
-Membru foun ka edita sei hetan estatutu *Pendente* to'o Presidente Nasionál aprova. Presidente simu notifikasaun, no koordenador simu notifikasaun bainhira aprovadu ka rejeitadu.
+Membru foun ka edita sei hetan estatutu *Pendente* to'o **Presidente Orgaun/Movimentu** (husi orgaun membru nian) aprova. Membru **tenke iha orgaun/movimentu** (obrigatóriu iha formuláriu no Excel). Presidente Orgaun simu notifikasaun, no koordenador simu notifikasaun bainhira aprovadu ka rejeitadu.
 
 ## Login ba pozisaun (membru ordináriu la login)
 
-Membru ordináriu **la iha login**. Deit pozisaun ne'ebé iha ona peran bele hetan konta: Presidente/Sekretaria Nasionál, Presidente/Koordenador Departamentu, Koordenador Munisipal/Postu/Suku/Aldeia no Presidente/Vice/Sekretaria/Koordenador Orgaun/Movimentu. Iha **Struktura** → botaun **Kria** (login) bainhira membru aprovadu no ativu; username = nu. eleitoral, password aleatóriu hatudu dala ida deit. Konta sai ativu/la ativu automátiku tuir pozisaun (hamoos pozisaun ka membru falesidu → konta desativa). Presidente Orgaun la bele kria login ba Presidente Orgaun (Presidente Nasionál mak halo); deit Presidente Nasionál bele kria login nasionál.
+Membru ordináriu **la iha login**. Deit pozisaun ne'ebé iha ona peran bele hetan konta: Presidente/Sekretaria Nasionál (konta nasionál kria husi Admin iha menu Uzuáriu), Presidente/Koordenador Departamentu, Koordenador Munisipal/Postu/Suku/Aldeia no Presidente/Vice/Sekretaria/Koordenador Orgaun/Movimentu. Iha **Struktura** → botaun **Kria** (login) bainhira membru aprovadu no ativu; username = nu. eleitoral, password aleatóriu hatudu dala ida deit. Konta sai ativu/la ativu automátiku tuir pozisaun (hamoos pozisaun ka membru falesidu → konta desativa). Presidente Orgaun la bele kria login ba Presidente Orgaun (Presidente Nasionál mak halo); deit Presidente Nasionál bele kria login nasionál.
 
 ## Importa Database SEE-PLP (Excel) no Rekursu Intelektual
 

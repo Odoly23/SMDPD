@@ -17,7 +17,7 @@
 </form>
 <div class="mb-3 no-print">
 	<button class="btn btn-sm btn-primary" type="button" data-print><i class="fa fa-print"></i> Imprime</button>
-	<a class="btn btn-sm btn-outline-primary" href="?orgaun={{ org.pk|default:'' }}&q={{ q|urlencode }}{% if hotu %}&hotu=1{% endif %}&export=csv"><i class="fa fa-file-excel-o"></i> Esporta CSV</a>
+	{% if bisa_esporta %}<a class="btn btn-sm btn-outline-primary" href="?orgaun={{ org.pk|default:'' }}&q={{ q|urlencode }}{% if hotu %}&hotu=1{% endif %}&export=csv"><i class="fa fa-file-excel-o"></i> Esporta CSV</a>{% endif %}
 	<span class="text-gray ml-2"><small>{{ objects|length }} rejistu · klik iha testu assinatura atu edita molok imprime.</small></span>
 </div>
 

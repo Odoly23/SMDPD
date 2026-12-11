@@ -109,7 +109,7 @@ class OtorizasaunTests(BaseData):
 
 	def test_csrf_obrigatóriu(self):
 		c = Client(enforce_csrf_checks=True)
-		c.force_login(self.users[roles.PRESIDENTE])
+		c.force_login(self.users[roles.SEKRETARIA])
 		for nama, path in [('membro-del', f'/membro/{self.m1.hashed}/del/'), ('aprovasaun-bulk', '/membro/aprovasaun/bulk/'), ('logout', '/logout/'),
 				('notif-le', '/notif/le/'), ('sai-hotu', '/seguransa/sai-hotu/')]:
 			self.assertEqual(c.post(path).status_code, 403, nama)
@@ -117,7 +117,7 @@ class OtorizasaunTests(BaseData):
 		self.assertEqual(Client(enforce_csrf_checks=True).post(reverse('login'), {'username': 'a', 'password': 'b'}).status_code, 403)
 
 	def test_mutasaun_ho_get_la_bele(self):
-		self.client.force_login(self.users[roles.PRESIDENTE])
+		self.client.force_login(self.users[roles.SEKRETARIA])
 		antes = Membro.objects.count()
 		for path in (f'/membro/{self.m1.hashed}/del/', '/membro/aprovasaun/bulk/', f'/membro/aprovasaun/{self.m1.hashed}/aprova/'):
 			self.assertIn(self.client.get(path).status_code, (403, 404, 405, 302))
@@ -127,8 +127,8 @@ class OtorizasaunTests(BaseData):
 		self.client.force_login(self.users[roles.SEKRETARIA])
 		self.client.post(reverse('membro-add'), {
 			'nome': 'Hacker Teste', 'sex': 'Mane', 'date_of_birth': '1990-01-01', 'nu_eleitoral': 'e-1234', 'status': 'Ativu',
-			'municipality': self.mun1.pk, 'post': self.post1.pk, 'village': self.vil1.pk, 'aldeia': self.ald1.pk,
-			'aprovasaun': 'Aprovadu', 'aprovadu_husi': self.users[roles.PRESIDENTE].pk, 'user': self.users[roles.PRESIDENTE].pk,
+			'municipality': self.mun1.pk, 'post': self.post1.pk, 'village': self.vil1.pk, 'aldeia': self.ald1.pk, 'organizasaun': self.org.pk,
+			'aprovasaun': 'Aprovadu', 'aprovadu_husi': self.users[roles.SEKRETARIA].pk, 'user': self.users[roles.SEKRETARIA].pk,
 			'hashed': 'a' * 64, 'razaun_rejeita': 'x'})
 		m = Membro.objects.get(nu_eleitoral='E-1234')
 		self.assertEqual(m.aprovasaun, 'Pendente')
@@ -140,11 +140,11 @@ class OtorizasaunTests(BaseData):
 		c = Client()
 		c.get(reverse('login'))
 		antes = c.session.session_key
-		c.post(reverse('login'), {'username': roles.PRESIDENTE, 'password': PASS})
+		c.post(reverse('login'), {'username': roles.SEKRETARIA, 'password': PASS})
 		self.assertNotEqual(antes, c.session.session_key)
 
 	def test_pájina_error_la_hatudu_detallu(self):
-		self.client.force_login(self.users[roles.PRESIDENTE])
+		self.client.force_login(self.users[roles.SEKRETARIA])
 		r = self.client.get('/membro/hashi-la-iha/')
 		self.assertEqual(r.status_code, 404)
 		self.assertNotContains(r, 'Traceback', status_code=404)
@@ -168,7 +168,7 @@ class CsvInjectionTests(BaseData):
 					f'kélula perigozu: {v!r}')
 
 	def test_export_membru(self):
-		self.client.force_login(self.users[roles.PRESIDENTE])
+		self.client.force_login(self.users[roles.SEKRETARIA])
 		r = self.client.get(reverse('membro-list') + '?export=csv')
 		txt = r.content.decode('utf-8')
 		self.assertIn("'=HYPERLINK", txt)
@@ -176,7 +176,7 @@ class CsvInjectionTests(BaseData):
 		self.assertIn("'+67077000000", txt)
 
 	def test_export_rekursu(self):
-		self.client.force_login(self.users[roles.PRESIDENTE])
+		self.client.force_login(self.users[roles.SEKRETARIA])
 		r = self.client.get(reverse('report-rekursu'), {'hotu': '1', 'export': 'csv'})
 		txt = r.content.decode('utf-8')
 		self.assertIn("'=HYPERLINK", txt)
@@ -189,9 +189,9 @@ class CsvInjectionTests(BaseData):
 		from eventu.models import Eventu, Prezensa
 		from kuota.models import Kuota
 		Kuota.objects.create(membro=self.m1, tinan=datetime.date.today().year, montante=5, data_selu=datetime.date.today(), nota='=1+1')
-		ev = Eventu.objects.create(titulu='=cmd|calc', data_hahu=timezone.now(), kria_husi=self.users[roles.PRESIDENTE])
+		ev = Eventu.objects.create(titulu='=cmd|calc', data_hahu=timezone.now(), kria_husi=self.users[roles.SEKRETARIA])
 		Prezensa.objects.create(eventu=ev, membro=self.m1, estadu='Prezente')
-		self.client.force_login(self.users[roles.PRESIDENTE])
+		self.client.force_login(self.users[roles.SEKRETARIA])
 		k = self.client.get(reverse('kuota-list'), {'export': 'csv'}).content.decode('utf-8')
 		self.assertIn("'=HYPERLINK", k)
 		self.assertIn("'=1+1", k)
@@ -227,26 +227,28 @@ class XssTests(BaseData):
 		self.dep_org.name = XSS
 		self.dep_org.save()
 		Alokasaun.objects.create(membro=self.m1, nivel='Departamentu', pozisaun='Membru', departamentu=self.dep_org, data_hahu=datetime.date(2026, 1, 1))
-		Anunsiu.objects.create(titulu=XSS, mensagem=XSS, kria_husi=self.users[roles.PRESIDENTE])
-		ev = Eventu.objects.create(titulu=XSS, fatin=XSS, deskrisaun=XSS, data_hahu=timezone.now() + datetime.timedelta(days=1), kria_husi=self.users[roles.PRESIDENTE])
+		Anunsiu.objects.create(titulu=XSS, mensagem=XSS, kria_husi=self.users[roles.SEKRETARIA])
+		ev = Eventu.objects.create(titulu=XSS, fatin=XSS, deskrisaun=XSS, data_hahu=timezone.now() + datetime.timedelta(days=1), kria_husi=self.users[roles.SEKRETARIA])
 		self.ev = ev
 		Kuota.objects.create(membro=self.m1, tinan=datetime.date.today().year, montante=1, data_selu=datetime.date.today(), nota=XSS)
-		Notifikasaun.objects.create(user=self.users[roles.PRESIDENTE], mesaun=XSS, url='/')
+		Notifikasaun.objects.create(user=self.users[roles.SEKRETARIA], mesaun=XSS, url='/')
 		self.m1.historia.create(membro_nome=XSS, aksaun='Kria', detalhe=XSS)
 
 	def test_la_iha_script_la_escape(self):
-		self.client.force_login(self.users[roles.PRESIDENTE])
+		self.client.force_login(self.users[roles.SEKRETARIA])
 		paginas = [reverse('home'), reverse('membro-list'), reverse('membro-detail', args=[self.m1.hashed]), reverse('membro-kartaun', args=[self.m1.hashed]),
 			reverse('struktura-painel'), reverse('struktura-list', args=['departamentu']), reverse('struktura-list', args=['organizasaun']),
 			reverse('report-dash'), reverse('report-rekursu') + f'?orgaun={self.org.pk}&hotu=1', reverse('report-kualidade'), reverse('report-aniversariu') + '?dias=30',
 			reverse('kuota-list'), reverse('kuota-rezumu'), reverse('eventu-list'), reverse('eventu-detail', args=[self.ev.pk]),
-			reverse('prezensa-foti', args=[self.ev.pk]), reverse('anunsiu-list'), reverse('notif-list'), reverse('historia-list'), reverse('aprovasaun-list'),
+			reverse('prezensa-foti', args=[self.ev.pk]), reverse('anunsiu-list'), reverse('notif-list'), reverse('historia-list'),
 			reverse('membro-list') + '?q=' + XSS, reverse('kuota-list') + '?q=' + XSS, reverse('membro-search') + '?q=script']
 		for url in paginas:
 			r = self.client.get(url)
 			self.assertEqual(r.status_code, 200, url)
 			html = r.content.decode('utf-8')
 			self.assertNotIn('<script>alert(1)</script>', html, f'XSS iha {url}')
+		self.client.force_login(self.users[roles.PRES_ORG])                          # aprovasaun: Presidente orgaun
+		self.assertEqual(self.client.get(reverse('aprovasaun-list')).status_code, 200)
 
 	def test_master_no_form_la_xss(self):
 		self.client.force_login(self.users[roles.ADMIN])
@@ -259,7 +261,7 @@ class XssTests(BaseData):
 		self.assertNotIn('<script>alert(1)</script>', self.client.get(reverse('home')).content.decode('utf-8'))
 
 	def test_mensajen_flash_escape(self):
-		self.client.force_login(self.users[roles.PRESIDENTE])
+		self.client.force_login(self.users[roles.SEKRETARIA])
 		r = self.client.post(reverse('prezensa-rapidu', args=[self.ev.pk]), {'nu_eleitoral': XSS}, follow=True)
 		self.assertNotIn('<script>alert(1)</script>', r.content.decode('utf-8'))
 		self.assertIn('&lt;script&gt;', r.content.decode('utf-8'))
@@ -283,7 +285,7 @@ class FotuUploadTests(BaseData):
 
 	def dados(self, **kw):
 		d = {'nome': 'Ho Fotu', 'sex': 'Mane', 'date_of_birth': '1990-01-01', 'nu_eleitoral': 'e-4444', 'status': 'Ativu',
-			'municipality': self.mun1.pk, 'post': self.post1.pk, 'village': self.vil1.pk, 'aldeia': self.ald1.pk}
+			'municipality': self.mun1.pk, 'post': self.post1.pk, 'village': self.vil1.pk, 'aldeia': self.ald1.pk, 'organizasaun': self.org.pk}
 		d.update(kw)
 		return d
 
@@ -304,7 +306,7 @@ class FotuUploadTests(BaseData):
 		m = Membro.objects.get(nu_eleitoral='E-4444')
 		url = reverse('membro-fotu', args=[m.hashed])
 		self.assertEqual(Client().get(url).status_code, 302)                      # anonimu -> login
-		self.client.force_login(self.users[roles.PRESIDENTE])
+		self.client.force_login(self.users[roles.SEKRETARIA])
 		r = self.client.get(url)
 		self.assertEqual(r.status_code, 200)
 		self.assertEqual(r['Content-Type'], 'image/png')
@@ -320,7 +322,7 @@ class FotuUploadTests(BaseData):
 	def test_fotu_la_expoin_liu_media_url(self):
 		self.upload(gambar_bytes())
 		m = Membro.objects.get(nu_eleitoral='E-4444')
-		self.client.force_login(self.users[roles.PRESIDENTE])
+		self.client.force_login(self.users[roles.SEKRETARIA])
 		html = self.client.get(reverse('membro-detail', args=[m.hashed])).content.decode('utf-8')
 		self.assertIn(reverse('membro-fotu', args=[m.hashed]), html)
 		self.assertNotIn('/media/', html.replace('/media/images', ''))
@@ -365,23 +367,23 @@ class FotuUploadTests(BaseData):
 class RedirectSeguruTests(BaseData):
 	def test_notif_open_redirect(self):
 		from notif.models import Notifikasaun
-		self.client.force_login(self.users[roles.PRESIDENTE])
+		self.client.force_login(self.users[roles.SEKRETARIA])
 		for url in ('//evil.example/x', 'https://evil.example', '/\\evil.example', 'javascript:alert(1)', ''):
-			n = Notifikasaun.objects.create(user=self.users[roles.PRESIDENTE], mesaun='x', url=url)
+			n = Notifikasaun.objects.create(user=self.users[roles.SEKRETARIA], mesaun='x', url=url)
 			r = self.client.get(reverse('notif-loke', args=[n.pk]))
 			self.assertEqual(r['Location'], reverse('notif-list'), url)
-		n = Notifikasaun.objects.create(user=self.users[roles.PRESIDENTE], mesaun='x', url='/membro/')
+		n = Notifikasaun.objects.create(user=self.users[roles.SEKRETARIA], mesaun='x', url='/membro/')
 		self.assertEqual(self.client.get(reverse('notif-loke', args=[n.pk]))['Location'], '/membro/')
 
 	def test_notif_uzuariu_seluk_la_bele(self):
 		from notif.models import Notifikasaun
-		n = Notifikasaun.objects.create(user=self.users[roles.SEKRETARIA], mesaun='x', url='/')
-		self.client.force_login(self.users[roles.PRESIDENTE])
+		n = Notifikasaun.objects.create(user=self.users[roles.PRESIDENTE], mesaun='x', url='/')
+		self.client.force_login(self.users[roles.SEKRETARIA])
 		self.assertEqual(self.client.get(reverse('notif-loke', args=[n.pk])).status_code, 404)
 
 	def test_login_next_la_bele_ba_host_seluk(self):
 		c = Client()
-		r = c.post(reverse('login') + '?next=https://evil.example/', {'username': roles.PRESIDENTE, 'password': PASS})
+		r = c.post(reverse('login') + '?next=https://evil.example/', {'username': roles.SEKRETARIA, 'password': PASS})
 		self.assertEqual(r['Location'], '/')
 
 

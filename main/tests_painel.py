@@ -29,7 +29,7 @@ class PainelTests(BaseData):
 		return r
 
 	def test_presidente_hare_entidade_hotu(self):
-		r = self.home(roles.PRESIDENTE)
+		r = self.home(roles.SEKRETARIA)
 		self.assertEqual([e['naran'] for e in r.context['entidades']], ['PLP Nasionál', 'Organizasaun Feto', 'Organizasaun Juventude'])
 		self.assertEqual(r.context['entidades'][0]['total'], 3)
 		self.assertEqual(r.context['entidades'][0]['lider'], 'Joao Silva')
@@ -38,7 +38,7 @@ class PainelTests(BaseData):
 		self.assertNotContains(r, 'Asuntu')
 
 	def test_grafik_mane_feto_tuir_munisipiu(self):
-		r = self.home(roles.PRESIDENTE)
+		r = self.home(roles.SEKRETARIA)
 		c = r.context
 		d = dict(zip(c['grafik_label'], zip(c['grafik_mane'], c['grafik_feto'])))
 		self.assertEqual(d['Dili'], (1, 1))
@@ -46,28 +46,28 @@ class PainelTests(BaseData):
 		self.assertEqual(c['tinan'], timezone.now().year)
 
 	def test_grafik_foun_deit_tinan_ne(self):
-		r = self.home(roles.PRESIDENTE, mode='foun')
+		r = self.home(roles.SEKRETARIA, mode='foun')
 		c = r.context
 		self.assertEqual((sum(c['grafik_mane']), sum(c['grafik_feto'])), (0, 1))
-		r = self.home(roles.PRESIDENTE, mode='foun', tinan=timezone.now().year - 1)
+		r = self.home(roles.SEKRETARIA, mode='foun', tinan=timezone.now().year - 1)
 		self.assertEqual((sum(r.context['grafik_mane']), sum(r.context['grafik_feto'])), (0, 0))
 
 	def test_tinan_la_validu_uza_tinan_ohin(self):
-		r = self.home(roles.PRESIDENTE, tinan='abc')
+		r = self.home(roles.SEKRETARIA, tinan='abc')
 		self.assertEqual(r.context['tinan'], timezone.now().year)
-		r = self.home(roles.PRESIDENTE, tinan='1')
+		r = self.home(roles.SEKRETARIA, tinan='1')
 		self.assertEqual(r.context['tinan'], timezone.now().year)
 
 	def test_grafik_inativu_la_konta(self):
 		self.m2.status = 'Inativu'
 		self.m2.save()
-		c = self.home(roles.PRESIDENTE).context
+		c = self.home(roles.SEKRETARIA).context
 		self.assertEqual(dict(zip(c['grafik_label'], c['grafik_mane']))['Baucau'], 0)
 
 	def test_membru_laiha_area_hatudu_nota(self):
 		self.m1.municipality = None
 		self.m1.save()
-		r = self.home(roles.PRESIDENTE)
+		r = self.home(roles.SEKRETARIA)
 		self.assertEqual(r.context['sen_area'], 1)
 		self.assertContains(r, 'seidauk iha munisipiu')
 
@@ -104,7 +104,7 @@ class PainelTests(BaseData):
 
 	# ---- detallu entidade ----
 	def test_entidade_nasional(self):
-		self.login(roles.PRESIDENTE)
+		self.login(roles.SEKRETARIA)
 		r = self.client.get(reverse('entidade-nasional'))
 		self.assertEqual(r.status_code, 200)
 		self.assertContains(r, 'Joao Silva')
@@ -113,7 +113,7 @@ class PainelTests(BaseData):
 		self.assertEqual(r.context['rows'][0]['total'], 1)
 
 	def test_entidade_orgaun_lideransa_no_departamentu(self):
-		self.login(roles.PRESIDENTE)
+		self.login(roles.SEKRETARIA)
 		r = self.client.get(reverse('entidade-orgaun', args=[self.org.hashed]))
 		self.assertEqual(r.status_code, 200)
 		self.assertEqual([a.membro.nome for a in r.context['lideransa']], ['Maria Costa'])
@@ -147,7 +147,7 @@ class PainelTests(BaseData):
 		self.assertEqual(self.client.get(reverse('entidade-nasional')).status_code, 302)
 
 	def test_filtru_departamentu_iha_lista(self):
-		self.login(roles.PRESIDENTE)
+		self.login(roles.SEKRETARIA)
 		r = self.client.get(reverse('membro-list') + '?departamentu=%d' % self.dep.pk)
 		self.assertContains(r, 'Joao Silva')
 		self.assertNotContains(r, 'Maria Costa')
@@ -160,7 +160,7 @@ class KartaunHotuTests(BaseData):
 
 	def test_hotu_aprovadu_deit(self):
 		self.buat('Pendente Sa', 'E-9100', self.mun1, self.post1, self.vil1, self.ald1, aprovasaun='Pendente')
-		r = self.get(roles.PRESIDENTE)
+		r = self.get(roles.SEKRETARIA)
 		self.assertEqual(r.status_code, 200)
 		self.assertEqual(r.context['total'], 2)
 		self.assertContains(r, 'Joao Silva')
@@ -168,23 +168,24 @@ class KartaunHotuTests(BaseData):
 		self.assertNotContains(r, 'Pendente Sa')
 
 	def test_tuir_peran_no_filtru(self):
-		r = self.get(roles.KOORD_SUKU)
+		self.assertEqual(self.get(roles.KOORD_SUKU).status_code, 403)       # deit Sekretaria bele cetak/esporta
+		r = self.get(roles.SEKR_ORG)
 		self.assertContains(r, 'Joao Silva')
 		self.assertNotContains(r, 'Maria Costa')
-		r = self.get(roles.PRESIDENTE, organizasaun=self.org.pk)
+		r = self.get(roles.SEKRETARIA, organizasaun=self.org.pk)
 		self.assertEqual(r.context['total'], 1)
 
 	def test_folha_10_kartaun(self):
 		for i in range(12):
 			self.buat('Membru %d' % i, 'E-5%03d' % i, self.mun1, self.post1, self.vil1, self.ald1)
-		r = self.get(roles.PRESIDENTE)
+		r = self.get(roles.SEKRETARIA)
 		self.assertEqual([len(f) for f in r.context['folhas']], [10, 4])
 
 	def test_cetak_depan_no_kotuk(self):
-		r = self.get(roles.PRESIDENTE, cetak=1)
+		r = self.get(roles.SEKRETARIA, cetak=1)
 		self.assertTemplateUsed(r, 'membro/kartaun_hotu_print.html')
 		self.assertContains(r, 'kartaun-frente')
-		r = self.get(roles.PRESIDENTE, cetak=1, sisi='kotuk')
+		r = self.get(roles.SEKRETARIA, cetak=1, sisi='kotuk')
 		self.assertContains(r, 'kartaun-kotuk')
 		self.assertNotContains(r, 'kartaun-frente')
 
@@ -194,13 +195,13 @@ class KartaunHotuTests(BaseData):
 		self.assertEqual(self.client.get(reverse('membro-kartaun-hotu')).status_code, 302)
 
 	def test_botaun_iha_lista(self):
-		self.login(roles.PRESIDENTE)
+		self.login(roles.SEKRETARIA)
 		self.assertContains(self.client.get(reverse('membro-list')), reverse('membro-kartaun-hotu'))
 
 
 class ModalEntidadeTests(BaseData):
 	def test_entidade_simples_uza_modal(self):
-		self.login(roles.PRESIDENTE)
+		self.login(roles.SEKRETARIA)
 		r = self.client.get(reverse('home'))
 		self.assertContains(r, 'id="modal-entidade"')
 		self.assertContains(r, 'data-modal="%s?modal=1"' % reverse('entidade-orgaun', args=[self.org.hashed]))
@@ -209,7 +210,7 @@ class ModalEntidadeTests(BaseData):
 	def test_entidade_kompleksu_la_uza_modal(self):
 		for i in range(MODAL_MAKS_DEP + 1):
 			Departamentu.objects.create(code='D%d' % i, name='Dep %d' % i, organizasaun=self.org2)
-		self.login(roles.PRESIDENTE)
+		self.login(roles.SEKRETARIA)
 		r = self.client.get(reverse('home'))
 		por_naran = {e['naran']: e['modal'] for e in r.context['entidades']}
 		self.assertFalse(por_naran['Organizasaun Feto'])
@@ -222,7 +223,7 @@ class ModalEntidadeTests(BaseData):
 		for i in range(MODAL_MAKS_LIDER + 1):
 			m = self.buat('Lider %d' % i, 'E-7%03d' % i, self.mun1, self.post1, self.vil1, self.ald1)
 			Alokasaun.objects.create(membro=m, nivel='Organizasaun', pozisaun='Koordenador', organizasaun=self.org2, ativu='Sim', data_hahu=HOJE)
-		self.login(roles.PRESIDENTE)
+		self.login(roles.SEKRETARIA)
 		por_naran = {e['naran']: e['modal'] for e in self.client.get(reverse('home')).context['entidades']}
 		self.assertFalse(por_naran['Organizasaun Feto'])
 
@@ -232,7 +233,7 @@ class ModalEntidadeTests(BaseData):
 
 	def test_fragmentu_modal_la_iha_layout(self):
 		Alokasaun.objects.create(membro=self.m1, nivel='Organizasaun', pozisaun='Presidente', organizasaun=self.org, ativu='Sim', data_hahu=HOJE)
-		self.login(roles.PRESIDENTE)
+		self.login(roles.SEKRETARIA)
 		r = self.client.get(reverse('entidade-orgaun', args=[self.org.hashed]) + '?modal=1')
 		self.assertEqual(r.status_code, 200)
 		self.assertContains(r, 'Joao Silva')
@@ -278,7 +279,7 @@ class FotuKartaunTests(BaseData):
 		self.m1.image.save('foto.png', _png(), save=True)
 
 	def test_kartaun_individual_ho_fotu(self):
-		self.login(roles.PRESIDENTE)
+		self.login(roles.SEKRETARIA)
 		r = self.client.get(reverse('membro-kartaun', args=[self.m1.hashed]))
 		self.assertContains(r, reverse('membro-fotu', args=[self.m1.hashed]))
 		self.assertNotContains(r, 'seidauk iha fotu')
@@ -294,7 +295,7 @@ class FotuKartaunTests(BaseData):
 		self.assertContains(r, reverse('membro-update', args=[self.m2.hashed]))
 
 	def test_kartaun_hotu_ho_fotu_no_filtru(self):
-		self.login(roles.PRESIDENTE)
+		self.login(roles.SEKRETARIA)
 		r = self.client.get(reverse('membro-kartaun-hotu'), {'cetak': 1})
 		self.assertContains(r, reverse('membro-fotu', args=[self.m1.hashed]))
 		self.assertNotContains(r, reverse('membro-fotu', args=[self.m2.hashed]))   # m2 laiha fotu: kuadru mamuk
@@ -313,7 +314,7 @@ class FotuKartaunTests(BaseData):
 		self.assertEqual(self.client.get(reverse('membro-fotu', args=[self.m2.hashed])).status_code, 404)
 
 	def test_kartaun_la_uza_background_image_ba_imajen(self):
-		self.login(roles.PRESIDENTE)
+		self.login(roles.SEKRETARIA)
 		r = self.client.get(reverse('membro-kartaun', args=[self.m1.hashed]))
 		self.assertContains(r, 'k-kotuk-bg')
 		self.assertNotContains(r, 'background-image')
@@ -334,7 +335,7 @@ class LogoOrgaunTests(BaseData):
 		shutil.rmtree(cls._media, ignore_errors=True)
 
 	def kartaun(self, m, **extra):
-		self.login(roles.PRESIDENTE)
+		self.login(roles.SEKRETARIA)
 		return self.client.get(reverse('membro-kartaun', args=[m.hashed]), extra)
 
 	def test_kartaun_membru_orgaun_ho_logo_karuk_no_plp_los(self):
@@ -360,7 +361,7 @@ class LogoOrgaunTests(BaseData):
 
 	def test_kartaun_hotu_logo_orgaun_tuir_membru(self):
 		self.org.logo.save('logo.png', _png(), save=True)
-		self.login(roles.PRESIDENTE)
+		self.login(roles.SEKRETARIA)
 		r = self.client.get(reverse('membro-kartaun-hotu'), {'cetak': 1})
 		html = r.content.decode('utf-8')
 		self.assertEqual(html.count(self.org.logo.url), 1)             # m1 deit; m2 laiha orgaun
@@ -368,7 +369,7 @@ class LogoOrgaunTests(BaseData):
 
 	def test_varanda_logo_orgaun_rasik_no_kodigu(self):
 		self.org.logo.save('logo.png', _png(), save=True)
-		self.login(roles.PRESIDENTE)
+		self.login(roles.SEKRETARIA)
 		r = self.client.get(reverse('home'))
 		por = {e['naran']: e for e in r.context['entidades']}
 		self.assertEqual(por['Organizasaun Juventude']['logo'], self.org.logo.url)
@@ -379,7 +380,7 @@ class LogoOrgaunTests(BaseData):
 		self.assertTrue(por['PLP Nasionál']['logo'].endswith('logo_plp.png'))
 
 	def test_detallu_orgaun_logo(self):
-		self.login(roles.PRESIDENTE)
+		self.login(roles.SEKRETARIA)
 		r = self.client.get(reverse('entidade-orgaun', args=[self.org.hashed]))
 		self.assertContains(r, 'logo-kode')                            # seidauk iha logo: kódigu OJP
 		self.org.logo.save('logo.png', _png(), save=True)
@@ -466,7 +467,7 @@ class LogoUploadTests(BaseData):
 		self.assertFalse(self.org.logo.storage.exists(nome))
 
 	def test_peran_seluk_la_bele(self):
-		for role in (roles.PRESIDENTE, roles.SEKRETARIA, roles.VICE_ORG, roles.SEKR_ORG, roles.KOORD_ORG, roles.PRES_DEP, roles.KOORD_SUKU, roles.ADMIN):
+		for role in (roles.SEKRETARIA, roles.SEKRETARIA, roles.VICE_ORG, roles.SEKR_ORG, roles.KOORD_ORG, roles.PRES_DEP, roles.KOORD_SUKU, roles.ADMIN):
 			r = self.up(role, _png())
 			self.assertEqual(r.status_code, 403, role)
 		self.org.refresh_from_db()
@@ -506,7 +507,7 @@ class LogoUploadTests(BaseData):
 		self.assertContains(r, 'Hatama Logo')
 		self.assertContains(r, self.url())
 		self.assertNotContains(self.client.get(pg + '?modal=1'), 'Hatama Logo')       # modal la iha botaun
-		for role in (roles.PRESIDENTE, roles.KOORD_ORG, roles.VICE_ORG):
+		for role in (roles.SEKRETARIA, roles.KOORD_ORG, roles.VICE_ORG):
 			self.login(role)
 			self.assertNotContains(self.client.get(pg), 'Hatama Logo', msg_prefix=role)
 		self.up(roles.PRES_ORG, _png())
@@ -521,7 +522,7 @@ class LogoUploadTests(BaseData):
 		r = self.client.get(reverse('home'))
 		self.assertEqual(r.context['logo_url'], reverse('entidade-orgaun', args=[self.org.hashed]) + '#logo')
 		self.assertContains(r, 'Troka logo organizasaun')
-		self.login(roles.PRESIDENTE)
+		self.login(roles.SEKRETARIA)
 		self.assertNotIn('logo_url', self.client.get(reverse('home')).context)
 
 
@@ -551,7 +552,7 @@ class PozisaunKartaunTests(BaseData):
 		self.assertEqual(label_pozisaun(None), 'Membru')
 
 	def test_kartaun_iha_ttd_no_font_serif(self):
-		self.login(roles.PRESIDENTE)
+		self.login(roles.SEKRETARIA)
 		r = self.client.get(reverse('membro-kartaun', args=[self.m1.hashed]))
 		self.assertContains(r, 'ttd_presidente.png')
 		self.assertContains(r, 'Município :')
@@ -569,7 +570,7 @@ class AssesorPartidoTests(BaseData):
 	def test_kartaun_hatudu_assesor_partido(self):
 		a = Alokasaun.objects.create(membro=self.m2, nivel='Nasional', pozisaun='Assesor Partido', ativu='Sim', data_hahu=HOJE)
 		self.assertEqual(data_kartaun(self.m2, [a])['posisaun'], 'Assesor Partido')
-		self.login(roles.PRESIDENTE)
+		self.login(roles.SEKRETARIA)
 		self.assertContains(self.client.get(reverse('membro-kartaun', args=[self.m2.hashed])), 'Assesor Partido')
 
 	def test_assesor_la_hetan_login(self):
@@ -583,7 +584,7 @@ class AssesorPartidoTests(BaseData):
 
 	def test_assesor_hatudu_iha_lideransa_entidade_nasional(self):
 		Alokasaun.objects.create(membro=self.m2, nivel='Nasional', pozisaun='Assesor Partido', ativu='Sim', data_hahu=HOJE)
-		self.login(roles.PRESIDENTE)
+		self.login(roles.SEKRETARIA)
 		r = self.client.get(reverse('entidade-nasional'))
 		self.assertEqual([a.pozisaun for a in r.context['lideransa']], ['Assesor Partido'])
 
@@ -605,7 +606,7 @@ class PainelStrukturaTests(BaseData):
 		return r
 
 	def test_periodu_hotu_default(self):
-		c = self.get(roles.PRESIDENTE).context
+		c = self.get(roles.SEKRETARIA).context
 		self.assertEqual(c['tinan_pilih'], 'hotu')
 		por = {p['label']: p for p in c['periodu']}
 		self.assertEqual(c['periodu'][0]['label'], 'Hotu')
@@ -618,23 +619,23 @@ class PainelStrukturaTests(BaseData):
 
 	def test_entidade_no_grafik_tuir_periodu(self):
 		por = lambda c: dict(zip(c['grafik_label'], c['grafik_data']))
-		c = self.get(roles.PRESIDENTE).context
+		c = self.get(roles.SEKRETARIA).context
 		self.assertEqual(por(c)['PLP Nasionál'], 3)
 		self.assertEqual(por(c)['Organizasaun Juventude'], 2)
-		c = self.get(roles.PRESIDENTE, tinan='2026').context
+		c = self.get(roles.SEKRETARIA, tinan='2026').context
 		self.assertEqual((por(c)['PLP Nasionál'], por(c)['Organizasaun Juventude'], por(c)['Organizasaun Feto']), (1, 1, 0))
 		self.assertEqual(c['total_periodu'], 1)
 		self.assertTrue(next(p for p in c['periodu'] if p['label'] == '2026')['ativu'])
-		c = self.get(roles.PRESIDENTE, tinan='laiha').context
+		c = self.get(roles.SEKRETARIA, tinan='laiha').context
 		self.assertEqual((por(c)['PLP Nasionál'], por(c)['Organizasaun Juventude']), (1, 1))
 		self.assertEqual([e['total'] for e in c['entidade']], c['grafik_data'])
 
 	def test_tinan_la_validu(self):
 		for v in ('abc', '1', '99999', "2026'--", ''):
-			self.assertEqual(self.get(roles.PRESIDENTE, tinan=v).context['tinan_pilih'], 'hotu', v)
+			self.assertEqual(self.get(roles.SEKRETARIA, tinan=v).context['tinan_pilih'], 'hotu', v)
 
 	def test_lista_no_ligasaun(self):
-		r = self.get(roles.PRESIDENTE)
+		r = self.get(roles.SEKRETARIA)
 		self.assertContains(r, reverse('entidade-nasional'))
 		self.assertContains(r, reverse('entidade-orgaun', args=[self.org.hashed]))
 		self.assertContains(r, 'href="?tinan=2025"')
@@ -655,7 +656,7 @@ class PainelStrukturaTests(BaseData):
 	def test_naran_orgaun_la_bele_sai_script(self):
 		self.org.name = '</script><script>alert(1)</script>'
 		self.org.save()
-		html = self.get(roles.PRESIDENTE).content.decode('utf-8')
+		html = self.get(roles.SEKRETARIA).content.decode('utf-8')
 		self.assertNotIn('</script><script>alert(1)</script>', html)
 
 	def test_admin_la_bele(self):

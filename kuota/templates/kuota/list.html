@@ -10,7 +10,7 @@
 		<div class="mb-3 no-print">
 			{% if can_add %}<a class="btn btn-sm btn-primary" href="{% url 'kuota-add' %}"><i class="fa fa-plus"></i> Rejistu Kuota</a>{% endif %}
 			<a class="btn btn-sm btn-info" href="{% url 'kuota-rezumu' %}?tinan={{ tinan }}"><i class="fa fa-pie-chart"></i> Rezumu</a>
-			<a class="btn btn-sm btn-outline-primary" href="?{{ qs }}{% if qs %}&{% endif %}export=csv"><i class="fa fa-file-excel-o"></i> Esporta CSV</a>
+			{% if bisa_esporta %}<a class="btn btn-sm btn-outline-primary" href="?{{ qs }}{% if qs %}&{% endif %}export=csv"><i class="fa fa-file-excel-o"></i> Esporta CSV</a>{% endif %}
 		</div>
 		<form method="get" class="form-row mb-3 no-print">
 			<div class="col-6 col-md-2 mb-2"><select class="form-control form-control-sm" name="tinan" data-autosubmit>{% for t in tinans %}<option value="{{ t }}"{% if t == tinan %} selected{% endif %}>{{ t }}</option>{% endfor %}</select></div>

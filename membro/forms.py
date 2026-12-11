@@ -68,7 +68,8 @@ class MembroForm(ChainMixin, forms.ModelForm):
 		group = c_user_group(user) if user else None
 		scope = c_user_scope(user) if user else None
 		self.fields['organizasaun'].queryset = Organizasaun.objects.filter(is_active=True)
-		self.fields['organizasaun'].empty_label = '--- Laiha ---'
+		self.fields['organizasaun'].empty_label = '---------'
+		self.fields['organizasaun'].required = True          # membru tenke iha orgaun/movimentu: Presidente orgaun mak aprova
 		self.fields['municipality'].queryset = Municipality.objects.all()
 		self.fields['municipality_orijin'].queryset = Municipality.objects.all()
 		self.fields['municipality_orijin'].empty_label = '---------'

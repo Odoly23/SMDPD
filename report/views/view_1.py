@@ -3,7 +3,7 @@ from django.contrib.auth.decorators import login_required
 from django.db.models import Count, Q
 from django.shortcuts import render
 from config import roles
-from config.audit import bloku_esporta, rai_audit
+from config.audit import bloku_esporta, rai_audit, tolak_esporta
 from config.decorators import allowed_users
 from membro.models import NIVEL
 from config.user_utils import c_user_group, membro_scope, alokasaun_scope
@@ -74,7 +74,7 @@ def _org_ba(user, group):
 
 
 @login_required
-@allowed_users(allowed_roles=roles.VIEW_ROLES)
+@allowed_users(allowed_roles=roles.MEMBRO_ROLES)
 def Rekursu(request):
 	"""Baze de Dadus ba Rekursu Intelektuais (formulariu Orgaun Konsultivu/SEE): lista tuir ordem alfabetiku, bele imprime no esporta CSV."""
 	import csv
@@ -98,6 +98,9 @@ def Rekursu(request):
 		qs = qs.filter(Q(nome__icontains=q) | Q(area_estudu__icontains=q) | Q(esperensia__icontains=q) | Q(kontribuisaun__icontains=q))
 	qs = qs.select_related('municipality', 'municipality_orijin').order_by(Lower('nome')).distinct()
 	if request.GET.get('export') == 'csv':
+		tolak = tolak_esporta(request)
+		if tolak:
+			return tolak
 		bloku = bloku_esporta(request)
 		if bloku:
 			return bloku

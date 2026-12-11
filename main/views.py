@@ -156,7 +156,7 @@ def home(request):
 		'group': group,
 		'counts': _counts(request.user) if group in roles.VIEW_ROLES else None,
 		'anunsius': list(anunsiu_ba(request.user)[:3]) if group else [],
-		'aniversarius': aniversariu_ba(request.user, 7)[:5] if group in roles.VIEW_ROLES else [],
+		'aniversarius': aniversariu_ba(request.user, 7)[:5] if group in roles.MEMBRO_ROLES else [],
 		'eventus': list(eventu_ba(request.user).filter(data_hahu__gte=timezone.now()).order_by('data_hahu')[:3]) if group in roles.VIEW_ROLES else [],
 		'title': 'Varanda', 'legend': 'Varanda'
 	}
@@ -254,7 +254,7 @@ def error_500(request):
 def EntidadeDetail(request, hashid=None):
 	"""Detallu entidade (PLP Nasionál ka orgaun/movimentu): lideransa (presidente, vice, sekretaria...) no tabela departamentu."""
 	group = c_user_group(request.user)
-	if group not in roles.VIEW_ROLES:
+	if group not in roles.MEMBRO_ROLES:           # Presidente partidu hare deit rekap: la hare detallu entidade (naran lideransa)
 		raise Http404
 	org = None
 	if hashid:

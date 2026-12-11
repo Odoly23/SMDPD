@@ -150,10 +150,21 @@ class Wilayah:
 		return None, f'aldeia "{nar}" iha {len(cand)} (hatudu mós suku, postu no munisipiu)'
 
 
+def _org_peran(user):
+	"""Orgaun/movimentu rasik ba peran orgaun (form kunci ba orgaun ne'e); None ba peran seluk."""
+	from config import roles
+	from config.user_utils import c_user_group, c_user_scope
+	if user is None or c_user_group(user) not in roles.ORG_ROLES:
+		return None
+	scope = c_user_scope(user)
+	return scope.organizasaun if scope and scope.organizasaun_id else None
+
+
 def proses(linhas, user):
 	"""Valida linha hotu. Retorna (forms, erru). `linhas` = [(nu_linha, dict)]."""
 	wilayah = Wilayah()
 	orgs = {o.code.upper(): o for o in Organizasaun.objects.filter(is_active=True)}
+	org_rasik = _org_peran(user)
 	erru, forms, eleitoral = [], [], set()
 	for n, l in linhas:
 		l = {k: (v or '').strip() for k, v in l.items() if k}
@@ -162,6 +173,8 @@ def proses(linhas, user):
 		org = orgs.get((l.get('organizasaun_code') or '').upper()) if l.get('organizasaun_code') else None
 		if l.get('organizasaun_code') and not org:
 			errs.append(f'organizasaun_code "{l["organizasaun_code"]}" la iha')
+		elif not org and not org_rasik:
+			errs.append('organizasaun_code obrigatóriu (membru tenke iha orgaun/movimentu)')
 		ele = (l.get('nu_eleitoral') or '').upper()
 		if ele and ele in eleitoral:
 			errs.append(f'nu. eleitoral {ele} repete iha file')
@@ -192,6 +205,7 @@ def proses(linhas, user):
 
 def simpan(forms, user, fonte='CSV', aprovasaun='Pendente'):
 	"""Rai membru hotu iha transasaun ida. Retorna total."""
+	por_org = {}
 	with transaction.atomic():
 		for f in forms:
 			m = f.save(commit=False)
@@ -200,8 +214,10 @@ def simpan(forms, user, fonte='CSV', aprovasaun='Pendente'):
 			m.user = user
 			m.save()
 			log_historia(user, m, 'Importa', f'Importa {fonte}: {m}')
+			por_org[m.organizasaun_id] = por_org.get(m.organizasaun_id, 0) + 1
 	if aprovasaun == 'Pendente':
-		notif_aprovador(f'{len(forms)} membru foun husi import {fonte} hein aprovasaun.', '/membro/aprovasaun/')
+		for org_id, n in por_org.items():          # kada Presidente orgaun hetan notifikasaun ba membru orgaun rasik
+			notif_aprovador(f'{n} membru foun husi import {fonte} hein aprovasaun.', '/membro/aprovasaun/', org_id)
 	return len(forms)
 
 
@@ -261,7 +277,7 @@ def modelu_xlsx():
 			'2. Títulu koluna ho kór MEAN obrigatóriu: nome, sex, date_of_birth, nu_eleitoral + aldeia (kódigu iha aldeia_code, ka naran iha munisipiu/postu/suku/aldeia).',
 			'3. Se uza naran, tau aldeia no dica suku/postu/munisipiu atu la konfunde (aldeia naran hanesan iha barak). Folha "Aldeia" ho lista kompletu.',
 			'4. date_of_birth no data_hakbit: AAAA-MM-DD ka DD/MM/AAAA. nu_eleitoral, nu_bi, telefone: formatu TEKS (sero iha oin la lakon).',
-			'5. organizasaun_code: kódigu orgaun/movimentu husi tabela iha okos. Membru foun hetan estatutu Pendente (hein aprovasaun Presidente).',
+			'5. organizasaun_code: OBRIGATÓRIU (membru tenke iha orgaun/movimentu; Sekretaria orgaun: otomátiku orgaun rasik). Kódigu husi tabela iha okos. Membru foun hetan estatutu Pendente (hein aprovasaun Presidente Orgaun).',
 			'6. Maksimu 5000 linha ba upload ida; file boot liu uza komandu: python manage.py import_membru file.xlsx'):
 		ref.append([t])
 	ref.append([])

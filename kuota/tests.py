@@ -46,7 +46,7 @@ class KuotaTests(BaseData):
 		for role in (roles.PRESIDENTE, roles.VICE_ORG, roles.PRES_ORG, roles.PRES_DEP, roles.ADMIN):
 			self.login(role)
 			self.assertEqual(self.client.get(reverse('kuota-add')).status_code, 403, role)
-		for role in (roles.PRESIDENTE, roles.VICE_ORG, roles.KOORD_MUN):
+		for role in (roles.SEKRETARIA, roles.VICE_ORG, roles.KOORD_MUN):
 			self.login(role)
 			self.assertEqual(self.client.get(reverse('kuota-list')).status_code, 200, role)
 			self.assertEqual(self.client.get(reverse('kuota-rezumu')).status_code, 200, role)
@@ -57,26 +57,26 @@ class KuotaTests(BaseData):
 		self.selu(self.m1)
 		self.selu(self.m2, '7.50')
 		self.selu(self.m1, '3.00', tinan=TINAN - 1)
-		self.login(roles.PRESIDENTE)
+		self.login(roles.SEKRETARIA)
 		r = self.client.get(reverse('kuota-list'))
 		self.assertEqual(r.context['total'], Decimal('12.50'))
 		self.assertEqual(r.context['n_membru'], 2)
 		self.login(roles.KOORD_MUN)
 		r = self.client.get(reverse('kuota-list'))
 		self.assertEqual(r.context['total'], Decimal('5.00'))
-		self.login(roles.PRESIDENTE)
+		self.login(roles.SEKRETARIA)
 		self.assertEqual(self.client.get(reverse('kuota-list'), {'tinan': TINAN - 1}).context['total'], Decimal('3.00'))
 
 	def test_membru_selu_barak_dala(self):
 		self.selu(self.m1, '2.00')
 		self.selu(self.m1, '3.00')
-		self.login(roles.PRESIDENTE)
+		self.login(roles.SEKRETARIA)
 		r = self.client.get(reverse('kuota-list'))
 		self.assertEqual((r.context['total'], r.context['n_membru']), (Decimal('5.00'), 1))
 
 	def test_rezumu(self):
 		self.selu(self.m1, '4.00')
-		self.login(roles.PRESIDENTE)
+		self.login(roles.SEKRETARIA)
 		r = self.client.get(reverse('kuota-rezumu'))
 		self.assertEqual((r.context['n_ativu'], r.context['n_selu'], r.context['pct'], r.context['total']), (2, 1, 50, Decimal('4.00')))
 		por = {x['naran']: x for x in r.context['por_mun']}
@@ -88,7 +88,7 @@ class KuotaTests(BaseData):
 
 	def test_csv_lista(self):
 		self.selu(self.m1)
-		self.login(roles.PRESIDENTE)
+		self.login(roles.SEKRETARIA)
 		self.assertContains(self.client.get(reverse('kuota-list'), {'export': 'csv'}), 'Joao Silva')
 
 	def test_hamoos(self):
@@ -101,7 +101,7 @@ class KuotaTests(BaseData):
 		k2 = self.selu(self.m2)
 		self.login(roles.KOORD_MUN)
 		self.assertEqual(self.client.post(reverse('kuota-del', args=[k2.pk])).status_code, 404)     # laiha iha área
-		self.login(roles.PRESIDENTE)
+		self.login(roles.SEKRETARIA)
 		self.assertEqual(self.client.post(reverse('kuota-del', args=[k2.pk])).status_code, 302)
 
 	def test_search(self):

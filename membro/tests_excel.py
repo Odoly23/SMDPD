@@ -19,14 +19,17 @@ from membro.models import Membro
 HEAD = ['nome', 'sex', 'date_of_birth', 'nu_eleitoral', 'aldeia_code']
 
 
-def xlsx_bytes(rows, header=HEAD, sheet='Membru', extra=None):
+def xlsx_bytes(rows, header=HEAD, sheet='Membru', extra=None, org=True):
 	wb = Workbook()
 	ws = wb.active
 	ws.title = sheet
+	pad = org and bool(header) and 'organizasaun_code' not in header
+	if pad:
+		header = list(header) + ['organizasaun_code']
 	if header:
 		ws.append(header)
 	for r in rows:
-		ws.append(r)
+		ws.append(list(r) + ['OJP'] if pad and any(c is not None for c in r) else r)
 	for nome, dados in (extra or {}).items():
 		w = wb.create_sheet(nome)
 		for r in dados:
@@ -62,7 +65,7 @@ class ExcelMembruTests(BaseData):
 		self.assertEqual((a.nome, a.sex, str(a.date_of_birth), a.aprovasaun, a.aldeia), ('Ana Maria', 'Feto', '1992-03-15', 'Pendente', self.ald1))
 		p = Membro.objects.get(nu_eleitoral='5002')
 		self.assertEqual((str(p.date_of_birth), p.municipality), ('1980-01-02', self.mun2))
-		self.assertEqual(self.users[roles.PRESIDENTE].notifikasaun.count(), 1)
+		self.assertEqual(self.users[roles.PRES_ORG].notifikasaun.count(), 1)
 
 	def test_data_tekstu_dd_mm_yyyy(self):
 		self.login(roles.SEKRETARIA)
@@ -202,7 +205,7 @@ class ExcelMembruTests(BaseData):
 		wb = load_workbook(BytesIO(self.client.get(reverse('membro-import-template-xlsx')).content))
 		ws = wb['Membru']
 		kab = [c.value for c in ws[1]]
-		linha = {'nome': 'Ricardo Gomes', 'sex': 'Mane', 'date_of_birth': '1976-05-24', 'nu_eleitoral': '000484000', 'aldeia_code': 'DIL-A1'}
+		linha = {'nome': 'Ricardo Gomes', 'sex': 'Mane', 'date_of_birth': '1976-05-24', 'nu_eleitoral': '000484000', 'aldeia_code': 'DIL-A1', 'organizasaun_code': 'OJP'}
 		ws.append([linha.get(k, '') for k in kab])
 		b = BytesIO(); wb.save(b)
 		r = self.post(SimpleUploadedFile('modelu.xlsx', b.getvalue()))

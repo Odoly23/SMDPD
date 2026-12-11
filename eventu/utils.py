@@ -4,7 +4,7 @@ from config.user_utils import c_user_group, c_user_scope, c_user_unit, membro_sc
 from eventu.models import Eventu, SCOPE_FIELDS
 from membro.models import Membro
 
-EVENTU_ROLES = [roles.PRESIDENTE, roles.SEKRETARIA, roles.PRES_DEP, roles.KOORD_DEP, roles.KOORD_MUN, roles.KOORD_POSTU,
+EVENTU_ROLES = [roles.SEKRETARIA, roles.PRES_DEP, roles.KOORD_DEP, roles.KOORD_MUN, roles.KOORD_POSTU,
 	roles.KOORD_SUKU, roles.KOORD_ALDEIA, roles.PRES_ORG, roles.SEKR_ORG, roles.KOORD_ORG]
 
 

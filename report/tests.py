@@ -17,7 +17,7 @@ class KualidadeTests(BaseData):
 		self.sein = Membro.objects.create(nome='Sein Dadus', sex='Mane', aprovasaun='Aprovadu', organizasaun=self.org)
 
 	def test_metrika(self):
-		self.login(roles.PRESIDENTE)
+		self.login(roles.SEKRETARIA)
 		r = self.client.get(reverse('report-kualidade'))
 		self.assertEqual(r.status_code, 200)
 		self.assertEqual((r.context['total'], r.context['kompletu'], r.context['n_falta']), (3, 2, 1))
@@ -38,7 +38,7 @@ class KualidadeTests(BaseData):
 		Membro.objects.create(nome='Joao Silvaa', sex='Mane', aprovasaun='Aprovadu')
 		Membro.objects.create(nome='Pedro Satu', sex='Mane', aprovasaun='Aprovadu', telefone='78000002')
 		Membro.objects.create(nome='Pedro Rua', sex='Mane', aprovasaun='Aprovadu', telefone='78000002')
-		self.login(roles.PRESIDENTE)
+		self.login(roles.SEKRETARIA)
 		sebab = {g['sebab'] for g in self.client.get(reverse('report-kualidade')).context['duplikadu']}
 		self.assertTrue({'Naran hanesan', 'Naran parese', 'Nu. telemovel hanesan'} <= sebab)
 		grupu = [sorted(m['nome'] for m in g['membru']) for g in _duplikadu(Membro.objects.all())]
@@ -66,7 +66,7 @@ class HamutukTests(BaseData):
 		Prezensa.objects.create(eventu=ev2, membro=self.drop, estadu='Prezente')
 		Kuota.objects.create(membro=self.drop, tinan=2026, montante=5, data_selu=datetime.date.today())
 		Historia.objects.create(membro=self.drop, membro_nome='Ana Drop', aksaun='Kria')
-		rez = hamutuk(self.keep, self.drop, self.users[roles.PRESIDENTE])
+		rez = hamutuk(self.keep, self.drop, self.users[roles.SEKRETARIA])
 		self.assertFalse(Membro.objects.filter(pk=self.drop.pk).exists())
 		self.keep.refresh_from_db()
 		self.assertEqual((self.keep.nome, self.keep.telefone), ('Ana Keep', '77'))            # keep mantein ne'ebé iha
@@ -82,7 +82,7 @@ class HamutukTests(BaseData):
 	def test_login_drop_muda_ba_keep(self):
 		u = User.objects.create_user('dropuser', password='x')
 		UserScope.objects.create(user=u, membro=self.drop)
-		hamutuk(self.keep, self.drop, self.users[roles.PRESIDENTE])
+		hamutuk(self.keep, self.drop, self.users[roles.SEKRETARIA])
 		self.assertEqual(UserScope.objects.get(user=u).membro, self.keep)
 
 	def test_login_rua_desativa_drop(self):
@@ -90,7 +90,7 @@ class HamutukTests(BaseData):
 		u2 = User.objects.create_user('d', password='x')
 		UserScope.objects.create(user=u1, membro=self.keep)
 		UserScope.objects.create(user=u2, membro=self.drop)
-		hamutuk(self.keep, self.drop, self.users[roles.PRESIDENTE])
+		hamutuk(self.keep, self.drop, self.users[roles.SEKRETARIA])
 		u2.refresh_from_db()
 		self.assertFalse(u2.is_active)
 		self.assertIsNone(UserScope.objects.get(user=u2).membro)
@@ -98,7 +98,7 @@ class HamutukTests(BaseData):
 
 	def test_membru_hanesan_error(self):
 		with self.assertRaises(ValueError):
-			hamutuk(self.keep, self.keep, self.users[roles.PRESIDENTE])
+			hamutuk(self.keep, self.keep, self.users[roles.SEKRETARIA])
 
 	def test_view_hamutuk(self):
 		self.login(roles.SEKRETARIA)
@@ -118,7 +118,7 @@ class HamutukTests(BaseData):
 			self.assertEqual(self.client.get(reverse('membro-hamutuk'), {'a': self.keep.hashed, 'b': self.drop.hashed}).status_code, 403, role)
 
 	def test_view_hamutuk_membru_hanesan(self):
-		self.login(roles.PRESIDENTE)
+		self.login(roles.SEKRETARIA)
 		r = self.client.get(reverse('membro-hamutuk'), {'a': self.keep.hashed, 'b': self.keep.hashed})
 		self.assertEqual(r.status_code, 302)
 
@@ -134,7 +134,7 @@ class AniversariuTests(BaseData):
 	def test_lista_7_loron(self):
 		for nome, dias in (('Ohin', 0), ('Aban', 1), ('Loron5', 5), ('Loron20', 20), ('Foin', -2)):
 			self.buat(nome, f'E-{abs(dias)}9', self.mun1, self.post1, self.vil1, self.ald1).__class__.objects.filter(nome=nome).update(date_of_birth=self.dob(dias, 1985))
-		self.login(roles.PRESIDENTE)
+		self.login(roles.SEKRETARIA)
 		r = self.client.get(reverse('report-aniversariu'))
 		self.assertEqual([o['membru'].nome for o in r.context['objects']], ['Ohin', 'Aban', 'Loron5'])
 		self.assertEqual(r.context['objects'][0]['idade'], self.hoje.year - 1985)
@@ -145,13 +145,13 @@ class AniversariuTests(BaseData):
 	def test_tuir_área_no_status(self):
 		Membro.objects.filter(pk=self.m1.pk).update(date_of_birth=self.dob(1))
 		Membro.objects.filter(pk=self.m2.pk).update(date_of_birth=self.dob(1), status='Falesidu')
-		self.assertEqual([o['membru'].nome for o in aniversariu_ba(self.users[roles.PRESIDENTE])], ['Joao Silva'])
+		self.assertEqual([o['membru'].nome for o in aniversariu_ba(self.users[roles.SEKRETARIA])], ['Joao Silva'])
 		self.assertEqual([o['membru'].nome for o in aniversariu_ba(self.users[roles.KOORD_MUN])], ['Joao Silva'])
 		self.assertEqual(aniversariu_ba(self.users[roles.KOORD_ORG], 7)[0]['membru'].nome, 'Joao Silva')
 
 	def test_iha_home(self):
 		Membro.objects.filter(pk=self.m1.pk).update(date_of_birth=self.dob(0))
-		self.login(roles.PRESIDENTE)
+		self.login(roles.SEKRETARIA)
 		self.assertContains(self.client.get(reverse('home')), 'Aniversariu semana')
 
 
@@ -159,7 +159,7 @@ class RejistuFulanTests(BaseData):
 	def test_api(self):
 		Membro.objects.filter(pk=self.m1.pk).update(datetime=timezone.now())
 		Membro.objects.filter(pk=self.m2.pk).update(datetime=timezone.now() - datetime.timedelta(days=75))
-		self.login(roles.PRESIDENTE)
+		self.login(roles.SEKRETARIA)
 		d = self.client.get(reverse('api-rejistu-fulan')).json()
 		self.assertEqual(len(d['label']), 12)
 		self.assertEqual(d['label'][-1], timezone.now().strftime('%Y-%m'))

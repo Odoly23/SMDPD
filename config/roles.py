@@ -39,7 +39,11 @@ ORG_ROLES = [PRES_ORG, VICE_ORG, SEKR_ORG, KOORD_ORG]
 # Hak akses
 VIEW_ROLES = NASIONAL_ROLES + DEP_ROLES + MUN_ROLES + POSTU_ROLES + SUKU_ROLES + ALDEIA_ROLES + ORG_ROLES
 INPUT_ROLES = [SEKRETARIA, SEKR_ORG, KOORD_ORG] + MUN_ROLES + POSTU_ROLES + SUKU_ROLES + ALDEIA_ROLES  # input no edita data membru
-APROVA_ROLES = [PRESIDENTE]                                                    # aprova, rejeita no hamoos membru
-ALOKA_ROLES = [PRESIDENTE, SEKRETARIA, PRES_DEP, PRES_ORG]                               # aloka pozisaun iha struktura
-ANUNSIU_ROLES = [PRESIDENTE, SEKRETARIA, PRES_ORG, PRES_DEP, KOORD_MUN]                # kria anunsiu
-HISTORIA_ROLES = [ADMIN, PRESIDENTE, SEKRETARIA]                               # lee historia mudansa data
+APROVA_ROLES = [PRES_ORG]                                                      # aprova, rejeita no hamoos membru iha orgaun/movimentu rasik
+ALOKA_ROLES = [SEKRETARIA, PRES_DEP, PRES_ORG]                                 # aloka pozisaun iha struktura
+ANUNSIU_ROLES = [SEKRETARIA, PRES_ORG, PRES_DEP, KOORD_MUN]                    # kria anunsiu
+HISTORIA_ROLES = [ADMIN, SEKRETARIA]                                           # lee historia mudansa data
+# Presidente partidu (PRESIDENTE) hare deit REKAP (total, grafik, mapa, painel struktura): la hare naran/detallu membru, la esporta, la aprova, la edita.
+# Peran ne'ebé bele hare dadus membru individuál:
+MEMBRO_ROLES = [r for r in VIEW_ROLES if r != PRESIDENTE]
+EXPORT_ROLES = [SEKRETARIA, SEKR_ORG]                                          # esporta CSV no imprime kartaun hotu

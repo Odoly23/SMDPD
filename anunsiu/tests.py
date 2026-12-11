@@ -8,7 +8,7 @@ from anunsiu.models import Anunsiu
 
 class AnunsiuTests(BaseData):
 	def bikin(self, **kw):
-		d = {'titulu': 'Teste', 'mensagem': 'Mensajen', 'audiens': 'Hotu', 'kria_husi': self.users[roles.PRESIDENTE]}
+		d = {'titulu': 'Teste', 'mensagem': 'Mensajen', 'audiens': 'Hotu', 'kria_husi': self.users[roles.SEKRETARIA]}
 		d.update(kw)
 		return Anunsiu.objects.create(**d)
 
@@ -23,7 +23,7 @@ class AnunsiuTests(BaseData):
 		self.bikin(titulu='OrgOJP', audiens='Organizasaun', organizasaun=self.org)
 		self.bikin(titulu='OrgOFP', audiens='Organizasaun', organizasaun=self.org2)
 		self.bikin(titulu='DepFin', audiens='Departamentu', departamentu=self.dep)
-		self.assertEqual(set(self.titulu(roles.PRESIDENTE)), {'Hotu', 'MunDili', 'MunBau', 'OrgOJP', 'OrgOFP', 'DepFin'})
+		self.assertEqual(set(self.titulu(roles.SEKRETARIA)), {'Hotu', 'MunDili', 'MunBau', 'OrgOJP', 'OrgOFP', 'DepFin'})
 		self.assertEqual(set(self.titulu(roles.KOORD_MUN)), {'Hotu', 'MunDili'})
 		self.assertEqual(set(self.titulu(roles.KOORD_SUKU)), {'Hotu', 'MunDili'})       # munisipiu husi suku
 		self.assertEqual(set(self.titulu(roles.KOORD_ALDEIA)), {'Hotu', 'MunDili'})
@@ -46,17 +46,17 @@ class AnunsiuTests(BaseData):
 		hoje = timezone.localdate()
 		self.bikin(titulu='Hotu-Foin', data_remata=hoje - datetime.timedelta(days=1))
 		self.bikin(titulu='Ativu', data_remata=hoje)
-		self.assertEqual(self.titulu(roles.PRESIDENTE), ['Ativu'])
+		self.assertEqual(self.titulu(roles.SEKRETARIA), ['Ativu'])
 
 	def test_kria_no_notifika(self):
-		self.login(roles.PRESIDENTE)
+		self.login(roles.SEKRETARIA)
 		r = self.client.post(reverse('anunsiu-add'), {'titulu': 'Reuniaun', 'mensagem': 'Loron 5', 'audiens': 'Organizasaun', 'organizasaun': self.org.pk})
 		self.assertEqual(r.status_code, 302, getattr(r, 'context', None) and r.context['form'].errors)
 		self.assertEqual(self.users[roles.PRES_ORG].notifikasaun.count(), 1)
 		self.assertEqual(self.users[roles.SEKR_ORG].notifikasaun.count(), 1)
 		self.assertEqual(self.users[roles.KOORD_MUN].notifikasaun.count(), 0)
-		self.assertEqual(self.users[roles.PRESIDENTE].notifikasaun.count(), 0)    # kria rasik
-		self.assertEqual(self.users[roles.SEKRETARIA].notifikasaun.count(), 1)    # nasionál hatene hotu
+		self.assertEqual(self.users[roles.SEKRETARIA].notifikasaun.count(), 0)    # kria rasik
+		self.assertEqual(self.users[roles.PRESIDENTE].notifikasaun.count(), 1)    # nasionál hatene hotu
 
 	def test_audiens_hotu_notifika_hotu(self):
 		self.login(roles.SEKRETARIA)
@@ -67,7 +67,7 @@ class AnunsiuTests(BaseData):
 		self.assertEqual(self.users[roles.ADMIN].notifikasaun.count(), 0)
 
 	def test_audiens_tenke_target(self):
-		self.login(roles.PRESIDENTE)
+		self.login(roles.SEKRETARIA)
 		r = self.client.post(reverse('anunsiu-add'), {'titulu': 'X', 'mensagem': 'Y', 'audiens': 'Munisipiu'})
 		self.assertEqual(r.status_code, 200)
 		self.assertIn('municipality', r.context['form'].errors)
@@ -83,7 +83,7 @@ class AnunsiuTests(BaseData):
 		self.assertEqual(Anunsiu.objects.get().organizasaun, self.org)
 
 	def test_peran_seluk_la_bele_kria(self):
-		for role in (roles.VICE_ORG, roles.SEKR_ORG, roles.KOORD_SUKU, roles.KOORD_DEP, roles.KOORD_ORG):
+		for role in (roles.PRESIDENTE, roles.VICE_ORG, roles.SEKR_ORG, roles.KOORD_SUKU, roles.KOORD_DEP, roles.KOORD_ORG):       # Presidente partidu: hare deit
 			self.login(role)
 			self.assertEqual(self.client.get(reverse('anunsiu-add')).status_code, 403, role)
 			self.assertEqual(self.client.get(reverse('anunsiu-list')).status_code, 200, role)
@@ -95,9 +95,10 @@ class AnunsiuTests(BaseData):
 		self.assertEqual(self.client.post(reverse('anunsiu-del', args=[a.pk])).status_code, 403)
 		self.login(roles.PRES_ORG)
 		self.assertEqual(self.client.get(reverse('anunsiu-update', args=[a.pk])).status_code, 200)
-		self.login(roles.SEKRETARIA)
-		self.assertEqual(self.client.post(reverse('anunsiu-del', args=[a.pk])).status_code, 403)
-		self.login(roles.PRESIDENTE)
+		for role in (roles.SEKRETARIA, roles.PRESIDENTE):                       # deit ema ne'ebé kria mak bele edita/hamoos
+			self.login(role)
+			self.assertEqual(self.client.post(reverse('anunsiu-del', args=[a.pk])).status_code, 403, role)
+		self.login(roles.PRES_ORG)
 		self.assertEqual(self.client.post(reverse('anunsiu-del', args=[a.pk])).status_code, 302)
 		self.assertFalse(Anunsiu.objects.exists())
 

@@ -19,13 +19,13 @@ class OrgStrukturaTests(BaseData):
 		return d
 
 	def test_orgaun_iha_pozisaun_presidente_vice_sekretaria(self):
-		self.login(roles.PRESIDENTE)
+		self.login(roles.SEKRETARIA)
 		for poz in ('Presidente', 'Vice 1', 'Vice 2', 'Vice 3', 'Vice 4', 'Sekretaria', 'Koordenador'):
 			r = self.client.post(reverse('alokasaun-add'), self.dados(self.m1, 'Organizasaun', poz, organizasaun=self.org.pk))
 			self.assertEqual(r.status_code, 302, (poz, getattr(r, 'context', None) and r.context['form'].errors))
 
 	def test_departamentu_iha_orgaun(self):
-		self.login(roles.PRESIDENTE)
+		self.login(roles.SEKRETARIA)
 		r = self.client.post(reverse('alokasaun-add'), self.dados(self.m1, 'Departamentu', 'Koordenador', departamentu=self.dep_org.pk))
 		self.assertEqual(r.status_code, 302)  # m1 tama orgaun
 		r = self.client.post(reverse('alokasaun-add'), self.dados(self.m2, 'Departamentu', 'Koordenador', departamentu=self.dep_org.pk))
@@ -125,7 +125,7 @@ class LoginAkunTests(BaseData):
 		a = self.aloka(self.m1, 'Organizasaun', 'Presidente', organizasaun=self.org)
 		self.login(roles.PRES_ORG)
 		self.assertEqual(self.client.post(reverse('login-kria', args=[a.pk])).status_code, 403)
-		self.login(roles.PRESIDENTE)
+		self.login(roles.SEKRETARIA)
 		self.assertEqual(self.client.post(reverse('login-kria', args=[a.pk])).status_code, 200)
 
 	def test_sekretaria_nasionál_la_bele_kria_login_nasionál(self):
@@ -133,16 +133,17 @@ class LoginAkunTests(BaseData):
 		self.login(roles.SEKRETARIA)
 		self.assertEqual(self.client.post(reverse('login-kria', args=[a.pk])).status_code, 403)
 		self.assertFalse(UserScope.objects.filter(membro=self.m1).exists())
-		self.login(roles.PRESIDENTE)
-		self.assertEqual(self.client.post(reverse('login-kria', args=[a.pk])).status_code, 200)
+		self.login(roles.PRESIDENTE)       # login nasionál kria husi Admin deit (menu Uzuáriu)
+		self.assertEqual(self.client.post(reverse('login-kria', args=[a.pk])).status_code, 403)
+		self.assertFalse(UserScope.objects.filter(membro=self.m1).exists())
 
 	def test_membru_ordinariu_la_iha_login(self):
 		a = self.aloka(self.m1, 'Organizasaun', 'Membru', organizasaun=self.org)
-		for role in (roles.PRESIDENTE, roles.PRES_ORG):
+		for role in (roles.SEKRETARIA, roles.PRES_ORG):
 			self.login(role)
 			self.assertEqual(self.client.post(reverse('login-kria', args=[a.pk])).status_code, 403, role)
 		b = self.aloka(self.m1, 'Aldeia', 'Sekretaria', aldeia=self.ald1)   # pozisaun la bele login
-		self.login(roles.PRESIDENTE)
+		self.login(roles.SEKRETARIA)
 		self.assertEqual(self.client.post(reverse('login-kria', args=[b.pk])).status_code, 403)
 
 	def test_presidente_departamentu_kria_login_koordenador_deit(self):
@@ -155,14 +156,14 @@ class LoginAkunTests(BaseData):
 	def test_membru_pendente_la_hetan_login(self):
 		pend = self.buat('Pendente', 'E-8001', self.mun1, self.post1, self.vil1, self.ald1, org=self.org, aprovasaun='Pendente')
 		a = self.aloka(pend, 'Organizasaun', 'Sekretaria', organizasaun=self.org)
-		self.login(roles.PRESIDENTE)
+		self.login(roles.SEKRETARIA)
 		r = self.client.post(reverse('login-kria', args=[a.pk]))
 		self.assertEqual(r.status_code, 302)
 		self.assertFalse(UserScope.objects.filter(membro=pend).exists())
 
 	def test_reset_password_la_duplika_akun(self):
 		a = self.aloka(self.m1, 'Organizasaun', 'Vice 1', organizasaun=self.org)
-		self.login(roles.PRESIDENTE)
+		self.login(roles.SEKRETARIA)
 		p1 = self.client.post(reverse('login-kria', args=[a.pk])).context['password']
 		p2 = self.client.post(reverse('login-kria', args=[a.pk])).context['password']
 		self.assertNotEqual(p1, p2)
@@ -171,7 +172,7 @@ class LoginAkunTests(BaseData):
 
 	def test_sinkroniza_bainhira_pozisaun_troka(self):
 		a = self.aloka(self.m1, 'Organizasaun', 'Sekretaria', organizasaun=self.org)
-		self.login(roles.PRESIDENTE)
+		self.login(roles.SEKRETARIA)
 		self.client.post(reverse('login-kria', args=[a.pk]))
 		u = User.objects.get(scope__membro=self.m1)
 		# pozisaun hamoos -> konta desativa
@@ -188,13 +189,13 @@ class LoginAkunTests(BaseData):
 	def test_prioridade_peran(self):
 		self.aloka(self.m1, 'Organizasaun', 'Vice 1', organizasaun=self.org)
 		a = self.aloka(self.m1, 'Organizasaun', 'Sekretaria', organizasaun=self.org)
-		self.login(roles.PRESIDENTE)
+		self.login(roles.SEKRETARIA)
 		self.client.post(reverse('login-kria', args=[a.pk]))
 		self.assertEqual(User.objects.get(scope__membro=self.m1).groups.first().name, roles.SEKR_ORG)
 
 	def test_membru_inativu_desativa_login(self):
 		a = self.aloka(self.m1, 'Organizasaun', 'Sekretaria', organizasaun=self.org)
-		self.login(roles.PRESIDENTE)
+		self.login(roles.SEKRETARIA)
 		self.client.post(reverse('login-kria', args=[a.pk]))
 		self.m1.status = 'Falesidu'
 		self.m1.save()
@@ -203,9 +204,10 @@ class LoginAkunTests(BaseData):
 
 	def test_hamoos_membru_desativa_login(self):
 		a = self.aloka(self.m1, 'Organizasaun', 'Sekretaria', organizasaun=self.org)
-		self.login(roles.PRESIDENTE)
+		self.login(roles.SEKRETARIA)
 		self.client.post(reverse('login-kria', args=[a.pk]))
 		u = User.objects.get(scope__membro=self.m1)
+		self.login(roles.PRES_ORG)          # hamoos = Presidente Orgaun (hanesan aprova)
 		self.client.post(reverse('membro-del', args=[self.m1.hashed]))
 		u.refresh_from_db()
 		self.assertFalse(u.is_active)

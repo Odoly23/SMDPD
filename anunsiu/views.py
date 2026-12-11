@@ -14,7 +14,7 @@ LIAU = roles.VIEW_ROLES + [roles.ADMIN]
 
 def _bele_edita(user, a):
 	group = c_user_group(user)
-	return group == roles.PRESIDENTE or (a.kria_husi_id == user.pk and group in roles.ANUNSIU_ROLES)
+	return a.kria_husi_id == user.pk and group in roles.ANUNSIU_ROLES
 
 
 @login_required

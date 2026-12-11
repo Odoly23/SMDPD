@@ -24,13 +24,13 @@
 			<img class="painel-logo" src="{{ nav_logo }}" alt="Logo">
 			{% if logo_url %}<div class="mt-1 no-print"><a class="btn btn-sm btn-outline-warning" href="{{ logo_url }}"><i class="fa fa-upload"></i> Troka logo organizasaun</a></div>{% endif %}
 		</div>
-		<form class="painel-buka" method="get" action="{% url 'membro-list' %}" role="search">
+		{% if hare_membru %}<form class="painel-buka" method="get" action="{% url 'membro-list' %}" role="search">
 			<div class="input-group">
 				<div class="input-group-prepend"><span class="input-group-text"><i class="fa fa-search"></i></span></div>
 				<input type="search" class="form-control" name="q" maxlength="60" placeholder="Liafuan xave: [Naran, Nu. Eleitoral, Telemovel]" aria-label="Buka membru">
 				<div class="input-group-append"><button class="btn btn-primary" type="submit">Buka <i class="fa fa-search"></i></button></div>
 			</div>
-		</form>
+		</form>{% endif %}
 		<div class="painel-total text-center">Total Membru: <strong><a href="{% url 'membro-list' %}">{{ counts.total }}</a></strong></div>
 		<div class="painel-status text-center">
 			<a href="{% url 'membro-list' %}?aprovasaun=Aprovadu">Aprovadu: <b>{{ counts.aprovadu }}</b></a> |

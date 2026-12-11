@@ -19,7 +19,7 @@ Dokumentu ne'e rezume proteksaun iha sistema, buat ne'ebé testa ona, konfiguras
 | CSV/formula injection | Esporta CSV hotu uza `CsvAman` (tau `'` iha oin `= + - @`) | `CsvInjectionTests` |
 | Upload perigozu | JPG/PNG deit (verifika konteúdu), ≤ 2 MB, ≤ 8000 px/25 MP, **re-enkode** (hasai EXIF/GPS, polyglot la funsiona, redús tamañu), naran UUID; Excel: makro rejeita, ZIP boot demais rejeita, formula la ekzekuta | `tests_audit`, `tests_audit_log`, `tests_excel` |
 | Fotu membru (dadus pesoál) | Rai iha `PRIVATE_MEDIA_ROOT` (la públiku); hatudu deit liu view ho login no área | `FotuUploadTests` |
-| **Dadus sai barak** (esporta/imprime) | **Auditoria** (`AuditLog`: ema ida, saida, kuantu, IP, bainhira) no **limite 20/oras/uzuáriu** (CSV no kartaun); pájina Auditoria ba Admin no Presidente | `tests_audit_log` |
+| **Dadus sai barak** (esporta/imprime) | **Auditoria** (`AuditLog`: ema ida, saida, kuantu, IP, bainhira) no **limite 20/oras/uzuáriu** (CSV no kartaun); pájina Auditoria ba Admin no Presidente; esporta CSV/kartaun hotu **deit Sekretaria Orgaun + Sekretaria Nasionál**; Presidente Partidu hare rekap deit | `tests_audit_log` |
 | Asaun sensitivu | Auditoria: importa membru/wilayah, reset password/2FA, kria/edita uzuáriu, data master, troka logo | `tests_audit_log` |
 | Open redirect | `next` login valida host; redirect notifikasaun bloku `//`, `\`, `https:` | `RedirectSeguruTests` |
 | Mass assignment | ModelForm ho `fields` eksplísitu | `test_mass_assignment...` |

@@ -68,6 +68,20 @@ def _menu(request, group):
 		items.append(_item(request, 'Auditoria', 'fa-eye', 'user-audit'))
 		items.append(_item(request, 'Historia', 'fa-history', 'historia-list'))
 		return items
+	if group == roles.PRESIDENTE:
+		# Presidente partidu: REKAP deit (total, grafik, mapa, painel struktura). Laiha lista/detallu membru, esporta, aprovasaun.
+		items.append(_item(request, 'Painel Struktura', 'fa-th-large', 'struktura-painel'))
+		items.append(_grupu(request, 'Atividade', 'fa-flag-checkered', [
+			_item(request, 'Anunsiu', 'fa-bullhorn', 'anunsiu-list'),
+			_item(request, 'Eventu', 'fa-calendar', 'eventu-list'),
+			_item(request, 'Rezumu Kuota', 'fa-money', 'kuota-rezumu'),
+		]))
+		items.append(_grupu(request, 'Relatoriu', 'fa-table', [
+			_item(request, 'Relatoriu Membru', 'fa-table', 'report-dash'),
+			_item(request, 'Grafik no Mapa', 'fa-bar-chart', 'report-chart'),
+		]))
+		items.append(_item(request, 'Auditoria', 'fa-eye', 'user-audit'))
+		return items
 	if group in roles.VIEW_ROLES:
 		items.append(_item(request, 'Membru', 'fa-list', 'membro-list', names=('membro-list', 'membro-detail', 'membro-update')))
 		if group in roles.INPUT_ROLES:
@@ -119,12 +133,14 @@ def _entidade(user, group):
 
 
 def nav_context(request):
-	context = {'nav_items': [], 'nav_role': '', 'notif_total': 0, 'notif_recent': [], 'fitur_2fa': settings.SPBD_2FA_AKTIVU,
+	context = {'nav_items': [], 'nav_role': '', 'notif_total': 0, 'notif_recent': [], 'fitur_2fa': settings.SPBD_2FA_AKTIVU, 'bisa_esporta': False, 'hare_membru': False,
 		'nav_logo': static('main/images/logo_plp.png'), 'nav_entidade': 'Partidu Libertasaun Popular · Timor-Leste'}
 	if request.user.is_authenticated:
 		from notif.models import Notifikasaun
 		group = c_user_group(request.user)
 		context['nav_role'] = ROLE_NAME.get(group, '')
+		context['bisa_esporta'] = group in roles.EXPORT_ROLES          # esporta CSV/imprime kartaun hotu
+		context['hare_membru'] = group in roles.MEMBRO_ROLES           # hare naran/detallu membru (Presidente partidu: rekap deit)
 		ent = _entidade(request.user, group)
 		context['nav_logo'], context['nav_entidade'] = ent['logo'], ent['naran']
 		context['nav_items'] = _menu(request, group)

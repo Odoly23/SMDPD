@@ -70,8 +70,8 @@ def pode_kria_login(user, a):
 		return False
 	group = c_user_group(user)
 	if peran in roles.NASIONAL_ROLES:
-		return group == roles.PRESIDENTE           # Presidente deit bele kria konta nasionál
-	if group in (roles.PRESIDENTE, roles.SEKRETARIA):
+		return False                              # konta nasionál kria husi Admin (menu Uzuáriu); Presidente partidu hare rekap deit
+	if group == roles.SEKRETARIA:
 		return True
 	scope = c_user_scope(user)
 	if not scope:

@@ -3,7 +3,7 @@
 {% block content %}
 <div class="text-right mb-2 no-print">
 	{% if can_add %}<a class="btn btn-sm btn-primary" href="{% url 'membro-add' %}"><i class="fa fa-users"></i> Rejistu</a>{% endif %}
-	<a class="btn btn-sm btn-info" href="{% url 'membro-list' %}"><i class="fa fa-users"></i> Lista Membru</a>
+	{% if hare_membru %}<a class="btn btn-sm btn-info" href="{% url 'membro-list' %}"><i class="fa fa-users"></i> Lista Membru</a>{% endif %}
 	<a class="btn btn-sm btn-warning" href="{% url 'report-dash' %}"><i class="fa fa-bar-chart"></i> Relatoriu</a>
 </div>
 

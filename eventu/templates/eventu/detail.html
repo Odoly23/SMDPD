@@ -9,7 +9,7 @@
 	<div class="card-body">
 		<div class="mb-3 no-print">
 			{% if can_manage %}<a class="btn btn-sm btn-primary" href="{% url 'prezensa-foti' ev.pk %}"><i class="fa fa-check-square-o"></i> Foti Prezensa</a>{% endif %}
-			<a class="btn btn-sm btn-outline-primary" href="{% url 'prezensa-csv' ev.pk %}"><i class="fa fa-file-excel-o"></i> Esporta CSV</a>
+			{% if bisa_esporta %}<a class="btn btn-sm btn-outline-primary" href="{% url 'prezensa-csv' ev.pk %}"><i class="fa fa-file-excel-o"></i> Esporta CSV</a>{% endif %}
 			{% if can_edit %}
 			<a class="btn btn-sm btn-success" href="{% url 'eventu-update' ev.pk %}"><i class="fa fa-edit"></i> Edita</a>
 			<form class="d-inline" method="post" action="{% url 'eventu-del' ev.pk %}" data-confirm="Hamoos eventu ne'e no nia lista prezensa?">{% csrf_token %}<button class="btn btn-sm btn-outline-danger" type="submit"><i class="fa fa-trash"></i> Hamoos</button></form>

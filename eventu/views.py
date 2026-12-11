@@ -17,7 +17,8 @@ from eventu.models import Eventu, Prezensa, ESTADU
 from eventu.utils import EVENTU_ROLES, eventu_ba, pool_membru, scope_ba_eventu
 from membro.utils import log_historia
 
-LIAU = roles.VIEW_ROLES + [roles.ADMIN]
+LIAU = roles.VIEW_ROLES + [roles.ADMIN]                 # lista eventu: hotu bele hare
+LIAU_DETALLU = roles.MEMBRO_ROLES + [roles.ADMIN]        # detallu (lista prezensa naran): Presidente partidu la hare
 POR_HALAMAN = 40
 
 
@@ -26,7 +27,7 @@ def _hetan(request, pk):
 
 
 def _bele_edita(user, ev):
-	return c_user_group(user) == roles.PRESIDENTE or (ev.kria_husi_id == user.pk and c_user_group(user) in EVENTU_ROLES)
+	return ev.kria_husi_id == user.pk and c_user_group(user) in EVENTU_ROLES
 
 
 @login_required
@@ -96,7 +97,7 @@ def EventuDel(request, pk):
 
 
 @login_required
-@allowed_users(allowed_roles=LIAU)
+@allowed_users(allowed_roles=LIAU_DETALLU)
 def EventuDetail(request, pk):
 	group = c_user_group(request.user)
 	ev = _hetan(request, pk)
@@ -169,7 +170,7 @@ def PrezensaRapidu(request, pk):
 
 
 @login_required
-@allowed_users(allowed_roles=LIAU)
+@allowed_users(allowed_roles=roles.EXPORT_ROLES)
 def PrezensaCsv(request, pk):
 	ev = _hetan(request, pk)
 	bloku = bloku_esporta(request)

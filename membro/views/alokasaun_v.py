@@ -85,7 +85,7 @@ def _label(alokasaun):
 
 
 @login_required
-@allowed_users(allowed_roles=roles.VIEW_ROLES)
+@allowed_users(allowed_roles=roles.MEMBRO_ROLES)
 def StrukturaList(request, nivel):
 	"""Lista pozisaun iha struktura ida (Nasionál, Departamentu, Munisipiu, Suku, Aldeia, Organizasaun)."""
 	if nivel not in NIVEL_SLUG:

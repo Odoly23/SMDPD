@@ -11,7 +11,7 @@ from django.shortcuts import render, redirect, get_object_or_404
 from django.urls import reverse
 from django.views.decorators.http import require_POST
 from config import roles
-from config.audit import bloku_esporta, rai_audit
+from config.audit import bloku_esporta, rai_audit, tolak_esporta
 from config.decorators import allowed_users
 from config.user_utils import c_user_group, membro_scope
 from custom.models import Municipality, Organizasaun
@@ -33,7 +33,7 @@ def _tinan(request):
 
 
 @login_required
-@allowed_users(allowed_roles=roles.VIEW_ROLES)
+@allowed_users(allowed_roles=roles.MEMBRO_ROLES)
 def KuotaList(request):
 	group = c_user_group(request.user)
 	tinan = _tinan(request)
@@ -42,6 +42,9 @@ def KuotaList(request):
 	if q:
 		qs = qs.filter(Q(membro__nome__icontains=q) | Q(membro__nu_eleitoral__icontains=q))
 	if request.GET.get('export') == 'csv':
+		tolak = tolak_esporta(request)
+		if tolak:
+			return tolak
 		bloku = bloku_esporta(request)
 		if bloku:
 			return bloku
@@ -85,11 +88,11 @@ def KuotaAdd(request):
 
 
 @login_required
-@allowed_users(allowed_roles=roles.INPUT_ROLES + [roles.PRESIDENTE])
+@allowed_users(allowed_roles=roles.INPUT_ROLES)
 @require_POST
 def KuotaDel(request, pk):
 	k = get_object_or_404(kuota_scope(request.user), pk=pk)
-	if c_user_group(request.user) != roles.PRESIDENTE and k.rejistu_husi_id != request.user.pk:
+	if k.rejistu_husi_id != request.user.pk:
 		return render(request, 'home/403.html', status=403)
 	log_historia(request.user, k.membro, 'Hamoos Kuota', f'Kuota {k.tinan}: USD {k.montante}')
 	k.delete()
@@ -136,6 +139,9 @@ def KuotaRezumu(request):
 		por_org.append({'naran': o.name, 'ativu': ativu, 'selu': selu['n'], 'total': selu['t'] or Decimal('0'), 'pct': round(100 * selu['n'] / ativu)})
 	seidauk = membros.exclude(pk__in=selu_ids).order_by('nome')
 	if request.GET.get('export') == 'csv':
+		tolak = tolak_esporta(request)
+		if tolak:
+			return tolak
 		bloku = bloku_esporta(request)
 		if bloku:
 			return bloku
