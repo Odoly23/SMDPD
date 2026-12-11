@@ -5,7 +5,7 @@
 	<a class="btn btn-sm btn-outline-primary no-print" href="{% url 'report-chart' %}"><i class="fa fa-bar-chart"></i> Hare Grafik</a>
 	<button class="btn btn-sm btn-outline-secondary no-print" type="button" data-print><i class="fa fa-print"></i> Imprime</button>
 </div>
-<div class="card">
+<div class="card mb-4">
 	<div class="card-body">
 		<div class="row">
 			<div class="col-4 text-center"><span class="stat-label">Total Membru</span><h4 class="stat-number"><a href="{% url 'membro-list' %}">{{ tot.total }}</a></h4></div>
@@ -30,7 +30,7 @@
 
 <div class="row">
 	<div class="col-sm-6 col-xl-3">
-		<div class="card"><div class="card-header bg-primary">Membru Por Munisipiu</div><div class="card-body">
+		<div class="card mb-4"><div class="card-header bg-primary">Membru Por Munisipiu</div><div class="card-body">
 			<table class="table table-sm"><thead><tr><th>Munisipiu</th><th>Total</th></tr></thead><tbody>
 				{% for r in por_munisipiu %}<tr><td>{{ r.name }}</td><td><a href="{% url 'membro-list' %}?municipality={{ r.id }}">{{ r.total }}</a></td></tr>
 				{% empty %}<tr><td colspan="2">Laiha data.</td></tr>{% endfor %}
@@ -39,7 +39,7 @@
 		</div></div>
 	</div>
 	<div class="col-sm-6 col-xl-3">
-		<div class="card"><div class="card-header bg-warning">Membru Por Postu</div><div class="card-body">
+		<div class="card mb-4"><div class="card-header bg-warning">Membru Por Postu</div><div class="card-body">
 			<table class="table table-sm"><thead><tr><th>Postu</th><th>Total</th></tr></thead><tbody>
 				{% for r in por_postu %}<tr><td>{{ r.name }}</td><td><a href="{% url 'membro-list' %}?post={{ r.id }}">{{ r.total }}</a></td></tr>
 				{% empty %}<tr><td colspan="2">Laiha data.</td></tr>{% endfor %}
@@ -48,7 +48,7 @@
 		</div></div>
 	</div>
 	<div class="col-sm-6 col-xl-3">
-		<div class="card"><div class="card-header bg-primary">Membru Por Suku</div><div class="card-body">
+		<div class="card mb-4"><div class="card-header bg-primary">Membru Por Suku</div><div class="card-body">
 			<table class="table table-sm"><thead><tr><th>Suku</th><th>Total</th></tr></thead><tbody>
 				{% for r in por_suku %}<tr><td>{{ r.name }}</td><td><a href="{% url 'membro-list' %}?village={{ r.id }}">{{ r.total }}</a></td></tr>
 				{% empty %}<tr><td colspan="2">Laiha data.</td></tr>{% endfor %}
@@ -57,7 +57,7 @@
 		</div></div>
 	</div>
 	<div class="col-sm-6 col-xl-3">
-		<div class="card"><div class="card-header bg-warning">Membru Por Aldeia</div><div class="card-body">
+		<div class="card mb-4"><div class="card-header bg-warning">Membru Por Aldeia</div><div class="card-body">
 			<table class="table table-sm"><thead><tr><th>Aldeia</th><th>Total</th></tr></thead><tbody>
 				{% for r in por_aldeia %}<tr><td>{{ r.name }}</td><td><a href="{% url 'membro-list' %}?aldeia={{ r.id }}">{{ r.total }}</a></td></tr>
 				{% empty %}<tr><td colspan="2">Laiha data.</td></tr>{% endfor %}
@@ -68,7 +68,7 @@
 </div>
 <div class="row">
 	<div class="col-sm-6 col-lg-4">
-		<div class="card"><div class="card-header bg-primary">Membru Por Status</div><div class="card-body">
+		<div class="card mb-4"><div class="card-header bg-primary">Membru Por Status</div><div class="card-body">
 			<table class="table table-sm"><thead><tr><th>Status</th><th>Total</th></tr></thead><tbody>
 				{% for r in por_status %}<tr><td>{{ r.name }}</td><td><a href="{% url 'membro-list' %}?status={{ r.id }}">{{ r.total }}</a></td></tr>
 				{% empty %}<tr><td colspan="2">Laiha data.</td></tr>{% endfor %}
@@ -76,7 +76,7 @@
 		</div></div>
 	</div>
 	<div class="col-sm-6 col-lg-4">
-		<div class="card"><div class="card-header bg-warning">Membru Tuir Tinan Tama PLP</div><div class="card-body">
+		<div class="card mb-4"><div class="card-header bg-warning">Membru Tuir Tinan Tama PLP</div><div class="card-body">
 			<table class="table table-sm"><thead><tr><th>Tinan Tama</th><th>Total</th></tr></thead><tbody>
 				{% for r in por_tinan %}<tr><td>{{ r.name }}</td><td><a href="{% url 'membro-list' %}?hakbit={{ r.id }}">{{ r.total }}</a></td></tr>
 				{% empty %}<tr><td colspan="2">Laiha data.</td></tr>{% endfor %}
@@ -85,7 +85,7 @@
 		</div></div>
 	</div>
 	<div class="col-sm-6 col-lg-4">
-		<div class="card"><div class="card-header bg-primary">Pozisaun Ativu Iha Struktura</div><div class="card-body">
+		<div class="card mb-4"><div class="card-header bg-primary">Pozisaun Ativu Iha Struktura</div><div class="card-body">
 			<table class="table table-sm"><thead><tr><th>Nivel</th><th>Total</th></tr></thead><tbody>
 				{% for r in por_nivel %}<tr><td><a href="{% url 'struktura-list' r.slug %}">{{ r.name }}</a></td><td>{{ r.total }}</td></tr>{% endfor %}
 			</tbody></table>

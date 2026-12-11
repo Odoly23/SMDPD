@@ -16,7 +16,7 @@ def _rows(qs, id_field, name_field):
 	return [{'id': r[id_field], 'name': r[name_field] if r[name_field] is not None else 'Laiha', 'total': r['total']} for r in rows]
 
 
-DASH_POR_HALAMAN = 12      # kartu ida-ida hatudu 12 liña; seluk ho pájina
+DASH_POR_HALAMAN = 13      # kartu ida-ida hatudu 13 liña; seluk ho pájina
 
 
 def _pager(request, rows, param):

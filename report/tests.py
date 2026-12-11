@@ -167,3 +167,19 @@ class RejistuFulanTests(BaseData):
 		self.assertEqual(d['obj'][-1], 1)
 		self.login(roles.KOORD_MUN)
 		self.assertEqual(sum(self.client.get(reverse('api-rejistu-fulan')).json()['obj']), 1)
+
+
+class DashPaginasaunTests(BaseData):
+	def test_kartu_postu_suku_aldeia_13_deit_ho_pájina(self):
+		from custom.models import Aldeia
+		for i in range(20):
+			self.buat('X%d' % i, 'E-9%03d' % i, self.mun1, self.post1, self.vil1, Aldeia.objects.create(village=self.vil1, name='Ald %02d' % i))
+		self.login(roles.SEKRETARIA)
+		r = self.client.get(reverse('report-dash'))
+		self.assertEqual(len(r.context['por_aldeia']), 13)
+		self.assertEqual(r.context['por_aldeia'].paginator.num_pages, 2)        # 22 aldeia ho membru: 13 + 9
+		self.assertContains(r, 'pa=2')
+		r2 = self.client.get(reverse('report-dash'), {'pa': 2, 'pp': 1})
+		self.assertEqual(len(r2.context['por_aldeia']), 9)
+		self.assertContains(r2, 'pp=1&pa=1')                                  # parámetru seluk la lakon
+		self.assertContains(r, 'class="card mb-4"')
