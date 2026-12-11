@@ -94,7 +94,7 @@ Audit seguransa tomak (otorizasaun hotu-hotu URL, XSS, CSV injection, upload, fo
 
 ## Logo entidade iha navbar
 
-Orgaun/Movimentu ida-ida bele iha **logo** rasik (Admin upload iha Data Master → Orgaun/Movimentu, JPG/PNG to'o 2 MB). Bainhira peran orgaun/movimentu (ka departamentu husi orgaun) login, navbar hatudu nia logo no topbar hatudu naran orgaun/movimentu. Struktura Nasionál (no peran seluk) hatudu logo PLP. Orgaun/movimentu sein logo hatudu logo PLP.
+Orgaun/Movimentu ida-ida bele iha **logo** rasik (**Admin deit** bele troka iha Data Master → Orgaun/Movimentu, JPG/PNG to'o 2 MB; peran seluk, inklui Presidente Orgaun, la bele). Bainhira peran orgaun/movimentu (ka departamentu husi orgaun) login, navbar hatudu nia logo no topbar hatudu naran orgaun/movimentu. Struktura Nasionál (no peran seluk) hatudu logo PLP. Orgaun/movimentu sein logo hatudu logo PLP.
 
 ## Painel Struktura
 

@@ -6,7 +6,6 @@ urlpatterns = [
 	path('', views.home, name='home'),
 	path('entidade/nasional/', views.EntidadeDetail, name='entidade-nasional'),
 	path('entidade/orgaun/<str:hashid>/', views.EntidadeDetail, name='entidade-orgaun'),
-	path('entidade/orgaun/<str:hashid>/logo/', views.LogoOrgaun, name='entidade-logo'),
 	path('healthz', views.healthz, name='healthz'),
 	path('.well-known/security.txt', views.security_txt, name='security-txt'),
 	path('login/', views.LoginTap.as_view(), name='login'),

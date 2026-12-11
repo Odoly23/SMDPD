@@ -138,18 +138,3 @@ class OrganizasaunForm(CodeNameForm):
 		from config.upload_utils import proses_upload
 		f = self.cleaned_data.get('logo')
 		return proses_upload(f, 800) if isinstance(f, UploadedFile) else f
-
-
-class LogoOrgaunForm(forms.ModelForm):
-	"""Presidente orgaun/movimentu troka logo rasik: JPG/PNG deit (formatu loos iha konteúdu, la deit naran file), maks. 2 MB."""
-
-	class Meta:
-		model = Organizasaun
-		fields = ['logo']
-
-	def clean_logo(self):
-		from config.upload_utils import proses_upload
-		f = self.cleaned_data.get('logo')
-		if not f or f is False or not hasattr(f, 'read'):
-			raise forms.ValidationError('Hili file logo (JPG ka PNG).')
-		return proses_upload(f, 800)

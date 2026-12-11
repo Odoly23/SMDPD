@@ -146,8 +146,9 @@ class ImajenLimpaTests(BaseData):
 	def test_logo_hasai_gps_no_redús(self):
 		data = jpeg_ho_gps()
 		self.assertTrue(Image.open(io.BytesIO(data)).getexif())                     # antes iha EXIF
-		self.login(roles.PRES_ORG)
-		self.client.post(reverse('entidade-logo', args=[self.org.hashed]), {'logo': SimpleUploadedFile('f.jpg', data, content_type='image/jpeg')})
+		self.login(roles.ADMIN)                                                     # logo: Admin deit (Data Master)
+		self.client.post(reverse('master-update', args=['organizasaun', self.org.pk]), {'code': self.org.code, 'name': self.org.name, 'is_active': 'on',
+			'logo': SimpleUploadedFile('f.jpg', data, content_type='image/jpeg')})
 		self.org.refresh_from_db()
 		self.assertTrue(self.org.logo)
 		with Image.open(self.org.logo.path) as im:
