@@ -94,3 +94,20 @@ class EsportaTests(BaseData):
 
 
 EXPORT = (roles.SEKRETARIA, roles.SEKR_ORG)
+
+
+class SeedDemoTests(BaseData):
+	def test_demo_kria_no_hamoos_la_afeta_data_loloos(self):
+		from io import StringIO
+		from django.core.management import call_command
+		from django.core.management.base import CommandError
+		antes = Membro.objects.count()
+		call_command('seed_demo', '--total', '40', stdout=StringIO())
+		demo = Membro.objects.filter(nu_eleitoral__startswith='DEMO-')
+		self.assertEqual(demo.count(), 40)
+		self.assertFalse(demo.filter(hashed__isnull=True).exists())
+		self.assertFalse(demo.filter(organizasaun__isnull=True).exists())
+		with self.assertRaises(CommandError):
+			call_command('seed_demo', stdout=StringIO())
+		call_command('seed_demo', '--hamoos', stdout=StringIO())
+		self.assertEqual(Membro.objects.count(), antes)
