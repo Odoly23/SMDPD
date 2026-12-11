@@ -189,7 +189,7 @@ canvas { max-width: 100%; }
 .painel-kartu b { font-size: .8rem; color: #555; font-weight: 600; }
 .painel-kartu:hover { border-color: #04d419; box-shadow: 0 0 0 2px rgba(4,212,25,.25); text-decoration: none; }
 .painel-grafik-titulu { font-size: .8rem; font-weight: 700; margin: 24px 0 6px; }
-.painel-grafik { overflow-x: auto; border: 1px solid #eef1f3; border-radius: 4px; padding: 6px; background: #fff; }
+.painel-grafik { overflow-x: auto; border: 1px solid #eef1f3; border-radius: 4px; padding: 10px 8px; background: #fff; margin-bottom: 28px; }
 .painel-grafik-isi { position: relative; height: 360px; width: 100%; }
 @media (max-width: 575px) { .painel-entidade { font-size: 1.05rem; } .painel-grid { grid-template-columns: repeat(auto-fill, minmax(100px, 1fr)); } }
 .painel-grid-entidade { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
