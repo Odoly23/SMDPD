@@ -5,7 +5,7 @@ from django.shortcuts import redirect
 LIBRE = ('/static/', '/media/', '/password/', '/logout/', '/seguransa/', '/login/')
 
 PERMISSIONS_POLICY = ('accelerometer=(), autoplay=(), camera=(), display-capture=(), geolocation=(), gyroscope=(), '
-	'magnetometer=(), microphone=(), payment=(), usb=(), interest-cohort=()')
+	'magnetometer=(), microphone=(), payment=(), usb=()')
 # CSP: script deit husi sistema rasik (la iha inline/eval); style inline permite (atributu style); la iha framing/form externu
 CSP_BASE = ("default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; "
 	"connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; manifest-src 'self'")
