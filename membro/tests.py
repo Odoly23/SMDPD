@@ -486,3 +486,15 @@ class NomeasaunTests(BaseData):
 		self.login(roles.PRES_DEP)
 		self.assertEqual(self.client.post(reverse('alokasaun-xavi', args=[a.pk])).status_code, 403)
 		self.assertEqual(self.client.get(reverse('alokasaun-termina', args=[a.pk])).status_code, 403)
+
+
+class TerminaTombolTests(BaseData):
+	def test_tombol_termina_depois_xavi_no_antes(self):
+		self.login(roles.SEKRETARIA)
+		a = Alokasaun.objects.create(membro=self.m1, nivel='Nasional', pozisaun='Vice 1', data_hahu=datetime.date(2026, 1, 1), is_confirm=True)
+		html = self.client.get(reverse('struktura-list', args=['nasional'])).content.decode()
+		self.assertIn(reverse('alokasaun-termina', args=[a.pk]), html)
+		self.assertIn(reverse('alokasaun-detail', args=[a.pk]), html)
+		b = Alokasaun.objects.create(membro=self.m2, nivel='Nasional', pozisaun='Vice 2', data_hahu=datetime.date(2026, 1, 1))
+		html = self.client.get(reverse('struktura-list', args=['nasional'])).content.decode()
+		self.assertIn(reverse('alokasaun-termina', args=[b.pk]), html)          # Termina mós bele antes xavi

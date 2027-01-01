@@ -21,7 +21,7 @@
 								<td>{{ obj.data_hahu|date:"d/m/Y" }}</td>
 								<td>{{ obj.data_termina|date:"d/m/Y"|default:"-" }}</td>
 								<td>{% if obj.disp_number %}{{ obj.disp_number }}{% else %}-{% endif %}{% if obj.file %} <a href="{% url 'alokasaun-pdf' obj.pk %}" target="_blank" rel="noopener" title="Despacho PDF"><i class="fa fa-file-pdf-o"></i></a>{% endif %}</td>
-								<td><span class="badge badge-{{ obj.ativu|lower }}">{{ obj.ativu }}</span>{% if obj.is_confirm %} <i class="fa fa-lock" title="Xavi"></i>{% endif %}</td>
+								<td><span class="badge badge-{{ obj.ativu|lower }}"{% if obj.reason %} title="{{ obj.reason }}"{% endif %}>{{ obj.ativu }}</span>{% if obj.is_confirm %} <i class="fa fa-lock" title="Xavi"></i>{% endif %}</td>
 								<td>
 									{% if obj.pode_login %}
 									<form class="d-inline" method="post" action="{% url 'login-kria' obj.pk %}" data-confirm="{% if obj.ada_login %}Reset password no atualiza konta login ba {{ obj.membro.nome }}?{% else %}Kria konta login ba {{ obj.membro.nome }}?{% endif %}">{% csrf_token %}
@@ -40,8 +40,9 @@
 									<form class="d-inline" method="post" action="{% url 'alokasaun-del' obj.pk %}" data-confirm="Hamoos pozisaun ne'e?">{% csrf_token %}
 										<button class="btn btn-sm btn-danger" type="submit" title="Hamoos"><i class="fa fa-times"></i></button>
 									</form>
-									{% elif obj.ativu == 'Sim' %}
-									<a class="btn btn-sm btn-danger" href="{% url 'alokasaun-termina' obj.pk %}" title="Termina"><i class="fa fa-stop-circle"></i></a>
+									{% endif %}
+									{% if obj.ativu == 'Sim' %}
+									<a class="btn btn-sm btn-outline-danger" href="{% url 'alokasaun-termina' obj.pk %}" title="Termina pozisaun"><i class="fa fa-stop-circle"></i> Termina</a>
 									{% endif %}
 									{% endif %}
 								</td>
