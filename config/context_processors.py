@@ -89,9 +89,9 @@ def _menu(request, group):
 		if group in roles.APROVA_ROLES:
 			items.append(_item(request, 'Aprovasaun', 'fa-check-square-o', 'aprovasaun-list', names=('aprovasaun-list', 'aprovasaun-rejeita')))
 		struktura = [_item(request, 'Painel', 'fa-th-large', 'struktura-painel')]
-		struktura += [_item(request, label, icon, 'struktura-list', args=(slug,), names=('struktura-list', 'alokasaun-add', 'alokasaun-update'),
+		struktura += [_item(request, label, icon, 'struktura-list', args=(slug,), names=('struktura-list', 'alokasaun-add', 'alokasaun-update', 'alokasaun-detail', 'alokasaun-termina'),
 			match_kwargs={'nivel': slug}) for slug, label, icon in STRUKTURA if slug in _nivel_ba(group)]
-		items.append(_grupu(request, 'Struktura', 'fa-sitemap', struktura))
+		items.append(_grupu(request, 'NPP (Nomeasaun)', 'fa-sitemap', struktura))
 		items.append(_grupu(request, 'Atividade', 'fa-flag-checkered', [
 			_item(request, 'Anunsiu', 'fa-bullhorn', 'anunsiu-list', names=('anunsiu-list', 'anunsiu-add', 'anunsiu-update')),
 			_item(request, 'Eventu', 'fa-calendar', 'eventu-list', names=('eventu-list', 'eventu-add', 'eventu-detail', 'eventu-update', 'prezensa-foti')),

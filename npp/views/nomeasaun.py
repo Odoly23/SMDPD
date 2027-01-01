@@ -110,7 +110,7 @@ def StrukturaList(request, nivel):
 def _form_context(form, group, nivel, legend):
 	return {
 		'form': form, 'group': group, 'cancel_url': f'/npp/struktura/{nivel}/',
-		'back_url': 'struktura-list', 'back_args': [nivel], 'back_label': 'Struktura',
+		'back_url': 'struktura-list', 'back_args': [nivel], 'back_label': 'NPP',
 		'pozisaun_por_nivel': POZISAUN_POR_NIVEL,
 		'title': legend, 'legend': legend
 	}
@@ -324,7 +324,7 @@ def AlokasaunTermina(request, pk):
 		form = AlokasaunTerminaForm(instance=obj, initial={'data_termina': timezone.localdate()})
 	context = {
 		'form': form, 'group': c_user_group(request.user), 'cancel_url': f'/npp/struktura/{obj.nivel.lower()}/',
-		'back_url': 'struktura-list', 'back_args': [obj.nivel.lower()], 'back_label': 'Struktura',
+		'back_url': 'struktura-list', 'back_args': [obj.nivel.lower()], 'back_label': 'NPP',
 		'title': 'Terminasaun', 'legend': f'Termina {obj.pozisaun}: {obj.membro.nome}'
 	}
 	return render(request, 'main/form.html', context)
