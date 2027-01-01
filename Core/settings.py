@@ -37,6 +37,7 @@ INSTALLED_APPS = [
 	'config.apps.ConfigConfig',
 	'user.apps.UserConfig',
 	'membro.apps.MembroConfig',
+	'npp.apps.NppConfig',
 	'notif.apps.NotifConfig',
 	'anunsiu.apps.AnunsiuConfig',
 	'eventu.apps.EventuConfig',

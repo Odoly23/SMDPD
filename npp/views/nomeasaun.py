@@ -1,5 +1,4 @@
 from django.contrib import messages
-from django.core.paginator import Paginator
 from django.db.models import Count
 from django.db.models.functions import ExtractYear
 from django.urls import reverse
@@ -11,9 +10,8 @@ from django.views.decorators.http import require_POST
 from config import roles
 from config.decorators import allowed_users
 from config.user_utils import c_user_group, alokasaun_scope, can_aloka, membro_scope
-from custom.models import Organizasaun
 from user.models import UserScope
-from membro.forms import AlokasaunForm, AlokasaunTerminaForm
+from npp.forms import AlokasaunForm, AlokasaunTerminaForm
 from membro.models import Alokasaun, NIVEL, NIVEL_SLUG, POZISAUN_POR_NIVEL
 from membro.akun import pode_kria_login, peran_login, sinkroniza_login
 from membro.utils import log_historia
@@ -77,7 +75,7 @@ def StrukturaPainel(request):
 		'can_add': group in roles.INPUT_ROLES,
 		'title': 'Painel Struktura', 'legend': 'Painel Struktura'
 	}
-	return render(request, 'membro/struktura_painel.html', context)
+	return render(request, 'npp/struktura_painel.html', context)
 
 
 def _label(alokasaun):
@@ -106,12 +104,12 @@ def StrukturaList(request, nivel):
 		'group': group, 'objects': objects, 'nivel': nivel, 'nivel_label': label, 'can_aloka': group in roles.ALOKA_ROLES,
 		'title': f'Struktura {label}', 'legend': f'Struktura {label}'
 	}
-	return render(request, 'membro/alokasaun_list.html', context)
+	return render(request, 'npp/alokasaun_list.html', context)
 
 
 def _form_context(form, group, nivel, legend):
 	return {
-		'form': form, 'group': group, 'cancel_url': f'/membro/struktura/{nivel}/',
+		'form': form, 'group': group, 'cancel_url': f'/npp/struktura/{nivel}/',
 		'back_url': 'struktura-list', 'back_args': [nivel], 'back_label': 'Struktura',
 		'pozisaun_por_nivel': POZISAUN_POR_NIVEL,
 		'title': legend, 'legend': legend
@@ -142,7 +140,7 @@ def AlokasaunAdd(request):
 			return redirect('struktura-list', instance.nivel.lower())
 	else:
 		form = AlokasaunForm(user=request.user, initial={'nivel': NIVEL_SLUG[nivel]} if group != roles.PRES_ORG else {})
-	return render(request, 'membro/alokasaun_form.html', _form_context(form, group, nivel, 'Aloka Pozisaun'))
+	return render(request, 'npp/alokasaun_form.html', _form_context(form, group, nivel, 'Aloka Pozisaun'))
 
 
 @login_required
@@ -171,7 +169,7 @@ def AlokasaunUpdate(request, pk):
 			return redirect('struktura-list', instance.nivel.lower())
 	else:
 		form = AlokasaunForm(instance=obj, user=request.user)
-	return render(request, 'membro/alokasaun_form.html', _form_context(form, group, obj.nivel.lower(), 'Edita Pozisaun'))
+	return render(request, 'npp/alokasaun_form.html', _form_context(form, group, obj.nivel.lower(), 'Edita Pozisaun'))
 
 
 @login_required
@@ -211,10 +209,10 @@ def LoginKria(request, pk):
 	log_historia(request.user, a.membro, 'Kria Login', f'Konta {user.username} ({peran_login(a)}) iha {_label(a)}')
 	context = {
 		'group': c_user_group(request.user), 'membro': a.membro, 'alokasaun': a, 'akun': user, 'password': password,
-		'peran': dict(roles.ROLE_LABELS).get(peran_login(a)), 'back_url': f'/membro/struktura/{a.nivel.lower()}/',
+		'peran': dict(roles.ROLE_LABELS).get(peran_login(a)), 'back_url': f'/npp/struktura/{a.nivel.lower()}/',
 		'title': 'Konta Login', 'legend': 'Konta Login'
 	}
-	return render(request, 'membro/login_kria.html', context)
+	return render(request, 'npp/login_kria.html', context)
 
 
 def _kria_login_depois_aloka(request, a):
@@ -234,10 +232,10 @@ def _kria_login_depois_aloka(request, a):
 	log_historia(request.user, membro, 'Kria Login', f'Konta {user.username} ({peran_login(a)}) iha {_label(a)}')
 	context = {
 		'group': c_user_group(request.user), 'membro': membro, 'alokasaun': a, 'akun': user, 'password': password,
-		'peran': dict(roles.ROLE_LABELS).get(peran_login(a)), 'back_url': f'/membro/struktura/{a.nivel.lower()}/',
+		'peran': dict(roles.ROLE_LABELS).get(peran_login(a)), 'back_url': f'/npp/struktura/{a.nivel.lower()}/',
 		'title': 'Konta Login', 'legend': 'Konta Login'
 	}
-	return render(request, 'membro/login_kria.html', context)
+	return render(request, 'npp/login_kria.html', context)
 
 
 def _hetan_alokasaun(request, pk):
@@ -256,7 +254,7 @@ def AlokasaunDetail(request, pk):
 		'ada_login': UserScope.objects.filter(membro=a.membro).exists(), 'peran': dict(roles.ROLE_LABELS).get(peran_login(a)) if peran_login(a) else None,
 		'back_nivel': a.nivel.lower(), 'title': 'Detallu Nomeasaun', 'legend': f'{a.pozisaun} {a.nivel}'
 	}
-	return render(request, 'membro/alokasaun_detail.html', context)
+	return render(request, 'npp/alokasaun_detail.html', context)
 
 
 @login_required
@@ -325,7 +323,7 @@ def AlokasaunTermina(request, pk):
 	else:
 		form = AlokasaunTerminaForm(instance=obj, initial={'data_termina': timezone.localdate()})
 	context = {
-		'form': form, 'group': c_user_group(request.user), 'cancel_url': f'/membro/struktura/{obj.nivel.lower()}/',
+		'form': form, 'group': c_user_group(request.user), 'cancel_url': f'/npp/struktura/{obj.nivel.lower()}/',
 		'back_url': 'struktura-list', 'back_args': [obj.nivel.lower()], 'back_label': 'Struktura',
 		'title': 'Terminasaun', 'legend': f'Termina {obj.pozisaun}: {obj.membro.nome}'
 	}

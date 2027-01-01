@@ -26,6 +26,7 @@ urlpatterns = [
 	path('', include('main.urls')),
 	path('custom/', include('custom.urls')),
 	path('user/', include('user.urls')),
+	path('npp/', include('npp.urls')),
 	path('membro/', include('membro.urls')),
 	path('notif/', include('notif.urls')),
 	path('anunsiu/', include('anunsiu.urls')),

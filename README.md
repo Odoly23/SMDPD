@@ -97,7 +97,7 @@ Audit seguransa tomak (otorizasaun hotu-hotu URL, XSS, CSV injection, upload, fo
 
 Orgaun/Movimentu ida-ida bele iha **logo** rasik (**Admin deit** bele troka iha Data Master → Orgaun/Movimentu, JPG/PNG to'o 2 MB; peran seluk, inklui Presidente Orgaun, la bele). Bainhira peran orgaun/movimentu (ka departamentu husi orgaun) login, navbar hatudu nia logo no topbar hatudu naran orgaun/movimentu. Struktura Nasionál (no peran seluk) hatudu logo PLP. Orgaun/movimentu sein logo hatudu logo PLP.
 
-## Nomeasaun (pozisaun iha struktura)
+## NPP — Nomeasaun (app `npp`)
 
 Pozisaun ida-ida (`Alokasaun`) iha: **Numeru Despacho**, **Anexu Despacho (PDF)**, data hahu/termina, **Xavi**, no razaun terminasaun.
 - **Despacho PDF**: rai iha storage privadu (la iha URL públiku), valida konteúdu `%PDF-` no maksimu 5 MB; hare liu husi botaun Despacho ho kontrolu área.
@@ -129,7 +129,8 @@ python manage.py import_wilayah             # seguru atu la'o dala barak (tuir k
 - `Core` — projetu Django (settings, urls)
 - `config` — peran, dekorador, utilitáriu, permisaun área, seed
 - `custom` — data master (Munisipiu → Postu → Suku → Aldeia, Departamentu, Orgaun/Movimentu)
-- `membro` — membru, pozisaun iha struktura (`Alokasaun`), historia mudansa, aprovasaun
+- `membro` — membru, historia mudansa, aprovasaun; modelu `Alokasaun` rai iha ne'e
+- `npp` — Nomeasaun: pozisaun iha struktura (painel, lista, despacho PDF, xavi, termina, login opsionál); URL `/npp/`
 - `user` — uzuáriu no área ida-ida (`UserScope`)
 - `notif` — notifikasaun
 - `report` — relatoriu, grafik no API
