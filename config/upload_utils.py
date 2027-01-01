@@ -27,6 +27,31 @@ def upload_logo(instance, filename):
 	return os.path.join('logo_orgaun', '{}.{}'.format(uuid4().hex, ext))
 
 
+MAX_PDF_MB = 5
+
+
+def upload_despacho(instance, filename):
+	return os.path.join('despacho', '{}.pdf'.format(uuid4().hex))
+
+
+def validate_pdf(arkivu):
+	"""PDF loos (konteúdu %PDF-, la deit naran file) no maksimu MAX_PDF_MB."""
+	if arkivu.size > MAX_PDF_MB * 1024 * 1024:
+		raise ValidationError(f'File PDF boot liu {MAX_PDF_MB} MB.')
+	try:
+		pos = arkivu.tell()
+	except Exception:
+		pos = 0
+	arkivu.seek(0)
+	kabesa = arkivu.read(5)
+	try:
+		arkivu.seek(pos)
+	except (AttributeError, OSError, ValueError):
+		pass
+	if kabesa != b'%PDF-':
+		raise ValidationError("File la'ós PDF ne'ebé validu.")
+
+
 def bersihkan_imajen(arkivu, maks_sisi=1600):
 	"""Re-enkode imajen upload: hasai metadata (EXIF, inklui GPS fatin), orientasaun loos, redús tamañu boot, JPEG/PNG deit.
 	Proteje privasidade (fotu telemovel iha koordenada) no halo file malisiozu (polyglot) la funsiona."""

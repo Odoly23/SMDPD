@@ -227,11 +227,17 @@ class AlokasaunForm(ChainMixin, forms.ModelForm):
 	class Meta:
 		model = Alokasaun
 		fields = ['membro', 'nivel', 'pozisaun', 'departamentu', 'municipality', 'post', 'village', 'aldeia',
-			'organizasaun', 'data_hahu', 'data_termina', 'ativu']
+			'organizasaun', 'data_hahu', 'data_termina', 'ativu', 'disp_number', 'file']
+		widgets = {'file': forms.FileInput(attrs={'accept': '.pdf,application/pdf'})}
+
+	kria_login = forms.BooleanField(required=False, label='Kria konta login ba membru ne\'e',
+		help_text="Deit pozisaun ne'ebé bele login. Password hatudu dala ida deit depois rai.")
 
 	def __init__(self, *args, user=None, **kwargs):
 		super().__init__(*args, **kwargs)
 		self.user = user
+		if self.instance.pk:
+			del self.fields['kria_login']           # konta kria deit bainhira aloka foun
 		self.group = c_user_group(user) if user else None
 		layak = Membro.objects.filter(aprovasaun='Aprovadu', status='Ativu').select_related('village', 'aldeia')
 		self._layak = layak
@@ -302,6 +308,12 @@ class AlokasaunForm(ChainMixin, forms.ModelForm):
 				Column('ativu', css_class='form-group col-md-4 mb-0'),
 				css_class='form-row'
 			),
+			Row(
+				Column('disp_number', css_class='form-group col-md-4 mb-0'),
+				Column('file', css_class='form-group col-md-8 mb-0'),
+				css_class='form-row'
+			),
+			*(['kria_login'] if 'kria_login' in self.fields else []),
 			HTML(BTN_CANCEL),
 			HTML(BTN_SAVE)
 		)
@@ -377,3 +389,34 @@ class AlokasaunForm(ChainMixin, forms.ModelForm):
 				if atual:
 					raise ValidationError(f'{pozisaun} {nivel} ativu iha ona: {atual.membro.nome}. Halo nia la ativu uluk.')
 		return cleaned
+
+
+class AlokasaunTerminaForm(forms.ModelForm):
+	"""Termina pozisaun: data no razaun (pozisaun sai la ativu, la hamoos, historia mantein)."""
+	data_termina = forms.DateField(label="Data Termina", widget=DateInput())
+
+	class Meta:
+		model = Alokasaun
+		fields = ['data_termina', 'reason']
+
+	def __init__(self, *args, **kwargs):
+		super().__init__(*args, **kwargs)
+		self.fields['reason'].required = True
+		self.fields['reason'].label = 'Razaun'
+		self.helper = FormHelper()
+		self.helper.form_method = 'post'
+		self.helper.layout = Layout(
+			Row(
+				Column('data_termina', css_class='form-group col-md-4 mb-0'),
+				Column('reason', css_class='form-group col-md-8 mb-0'),
+				css_class='form-row'
+			),
+			HTML(BTN_CANCEL),
+			HTML(BTN_SAVE)
+		)
+
+	def clean_data_termina(self):
+		d = self.cleaned_data['data_termina']
+		if self.instance.data_hahu and d < self.instance.data_hahu:
+			raise ValidationError('Data termina la bele molok data hahu.')
+		return d

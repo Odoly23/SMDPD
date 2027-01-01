@@ -97,6 +97,14 @@ Audit seguransa tomak (otorizasaun hotu-hotu URL, XSS, CSV injection, upload, fo
 
 Orgaun/Movimentu ida-ida bele iha **logo** rasik (**Admin deit** bele troka iha Data Master → Orgaun/Movimentu, JPG/PNG to'o 2 MB; peran seluk, inklui Presidente Orgaun, la bele). Bainhira peran orgaun/movimentu (ka departamentu husi orgaun) login, navbar hatudu nia logo no topbar hatudu naran orgaun/movimentu. Struktura Nasionál (no peran seluk) hatudu logo PLP. Orgaun/movimentu sein logo hatudu logo PLP.
 
+## Nomeasaun (pozisaun iha struktura)
+
+Pozisaun ida-ida (`Alokasaun`) iha: **Numeru Despacho**, **Anexu Despacho (PDF)**, data hahu/termina, **Xavi**, no razaun terminasaun.
+- **Despacho PDF**: rai iha storage privadu (la iha URL públiku), valida konteúdu `%PDF-` no maksimu 5 MB; hare liu husi botaun Despacho ho kontrolu área.
+- **Xavi/Loke** (ikon kadeadu): pozisaun xavi la bele edita/hamoos; bele **Termina** ho data no razaun (pozisaun sai *Termina Ona*, historia mantein, konta login sinkroniza/desativa).
+- **Detallu** (ikon matan): informasaun pesoál + pozisaun & kolokasaun + despacho.
+- **Kria login opsionál**: iha formuláriu aloka foun, hili *Kria konta login* atu kria konta ho grupu peran (Presidente Departamentu/Orgaun, Koordenador, etc.) hamutuk; se la hili, laiha konta. Konta nasionál kria husi Admin deit.
+
 ## Painel Struktura
 
 Menu **Struktura → Painel** hatudu total membru ba **Entidade** (Orgaun/Movimentu no Struktura), lista **Orgaun/Movimentu** ida-ida (ho paginasaun) no total ba nivel **Struktura** (Nasionál, Departamentu, Munisipal, Postu Administrativu, Suku, Aldeia). `seed_inisial` rejista orgaun/movimentu ne'ebé hatudu iha painel; Admin bele aumenta seluk iha Data Master.

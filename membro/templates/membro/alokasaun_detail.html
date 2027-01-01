@@ -1,0 +1,41 @@
+{% extends "main/layout.html" %}
+{% block crumbs %}
+<li class="breadcrumb-item"><a href="{% url 'struktura-list' back_nivel %}">Struktura</a></li>
+<li class="breadcrumb-item active" aria-current="page">{{ legend }}</li>
+{% endblock %}
+{% block content %}
+<div class="row">
+	<div class="col-md-6">
+		<div class="card mb-4">
+			<div class="card-header">Informasaun Pessoal</div>
+			<div class="card-body">
+				<table class="table table-sm mb-0">
+					<tr><td width="35%">Naran</td><td><a href="{% url 'membro-detail' emp.hashed %}">{{ emp.nome }}</a></td></tr>
+					<tr><td>Nu. Eleitoral</td><td>{{ emp.nu_eleitoral|default:"-" }}</td></tr>
+					<tr><td>Sexu</td><td>{{ emp.get_sex_display|default:"-" }}</td></tr>
+					<tr><td>Login</td><td>{% if ada_login %}<span class="badge badge-sim">Iha login</span>{% else %}-{% endif %}{% if peran %} <small class="text-gray">({{ peran }})</small>{% endif %}</td></tr>
+				</table>
+			</div>
+		</div>
+	</div>
+	<div class="col-md-6">
+		<div class="card mb-4">
+			<div class="card-header">Pozisaun &amp; Kolokasaun</div>
+			<div class="card-body">
+				<table class="table table-sm mb-3">
+					<tr><td width="35%">Pozisaun</td><td><strong>{{ a.pozisaun }}</strong></td></tr>
+					<tr><td>Nivel</td><td>{{ a.get_nivel_display }}</td></tr>
+					<tr><td>Unidade</td><td>{{ a.unit|default:"-" }}</td></tr>
+					<tr><td>Data Hahu</td><td>{{ a.data_hahu|date:"d/m/Y" }}</td></tr>
+					<tr><td>Data Termina</td><td>{{ a.data_termina|date:"d/m/Y"|default:"-" }}</td></tr>
+					<tr><td>Numeru Despacho</td><td>{{ a.disp_number|default:"-" }}</td></tr>
+					<tr><td>Status</td><td><span class="badge badge-{{ a.ativu|lower }}">{% if a.ativu == 'Sim' %}Ativu{% else %}Termina Ona{% endif %}</span>{% if a.is_confirm %} <i class="fa fa-lock" title="Xavi"></i> Xavi{% endif %}</td></tr>
+					{% if a.reason %}<tr><td>Razaun Terminasaun</td><td>{{ a.reason }}</td></tr>{% endif %}
+				</table>
+				{% if a.file %}<a class="btn btn-sm btn-outline-danger" href="{% url 'alokasaun-pdf' a.pk %}" target="_blank" rel="noopener"><i class="fa fa-file-pdf-o"></i> Despacho</a>{% endif %}
+				<a class="btn btn-sm btn-secondary" href="{% url 'struktura-list' back_nivel %}"><i class="fa fa-arrow-left"></i> Fila</a>
+			</div>
+		</div>
+	</div>
+</div>
+{% endblock %}

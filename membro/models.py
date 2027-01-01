@@ -3,7 +3,7 @@ from django.contrib.auth.models import User
 from django.core.validators import RegexValidator
 from django.db import models
 from config.models import HashedModel
-from config.upload_utils import upload_foto, validate_image_size, validate_image_dimensions, private_storage
+from config.upload_utils import upload_foto, upload_despacho, validate_pdf, validate_image_size, validate_image_dimensions, private_storage
 from custom.models import Municipality, AdministrativePost, Village, Aldeia, Departamentu, Organizasaun
 
 SEXU = [('Mane', 'Mane'), ('Feto', 'Feto')]
@@ -100,6 +100,10 @@ class Alokasaun(models.Model):
 	data_hahu = models.DateField(verbose_name="Data Hahu")
 	data_termina = models.DateField(null=True, blank=True, verbose_name="Data Termina")
 	ativu = models.CharField(choices=[('Sim', 'Sim'), ('Lae', 'Lae')], max_length=3, default='Sim', verbose_name="Ativu")
+	disp_number = models.CharField(max_length=50, blank=True, default='', verbose_name="Numeru Despacho")
+	file = models.FileField(upload_to=upload_despacho, storage=private_storage, null=True, blank=True, validators=[validate_pdf], verbose_name="Anexu Despacho (PDF)")
+	is_confirm = models.BooleanField(default=False, verbose_name="Xavi")
+	reason = models.CharField(max_length=200, blank=True, default='', verbose_name="Razaun Terminasaun")
 	datetime = models.DateTimeField(null=True)
 	user = models.ForeignKey(User, on_delete=models.SET_NULL, null=True, related_name='+')
 
