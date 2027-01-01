@@ -48,7 +48,7 @@ def UserAdd(request):
 		if form.is_valid():
 			novu = form.save()
 			rai_audit(request, 'Kria Uzuáriu', novu.username)
-			messages.success(request, 'Uzuáriu foun aumenta ona.')
+			messages.success(request, f'Uzuáriu foun aumenta ona. Username: {novu.username}')
 			return redirect('user-list')
 	else:
 		form = UserForm()

@@ -12,6 +12,25 @@ BTN_CANCEL = """ <a class="btn btn-secondary" href="{{ cancel_url }}" title="Can
 BTN_SAVE = """ <button class="btn btn-primary" type="submit" title="Rai"> Rai <i class="fa fa-save"></i></button> """
 
 
+def password_inisial():
+	"""Password inisiál uzuáriu foun (husi .env `PASSWORD_INISIAL`; la iha iha kódigu tanba repozitóriu públiku). Mamuk = desativa."""
+	from django.conf import settings
+	return getattr(settings, 'PASSWORD_INISIAL', '') or ''
+
+
+def username_husi_naran(naran):
+	"""Username = naran dahuluk deit (letra/númeru, minúskula); se iha ona, aumenta númeru (joao, joao2, ...)."""
+	import re
+	parte = (naran or '').split()
+	base = re.sub(r'[^a-z0-9]+', '', parte[0].lower()) if parte else ''
+	base = base or 'uzuariu'
+	nome, n = base, 1
+	while User.objects.filter(username__iexact=nome).exists():
+		n += 1
+		nome = f'{base}{n}'
+	return nome
+
+
 class UserForm(forms.ModelForm):
 	group = forms.ChoiceField(label="Peran", choices=roles.ROLE_LABELS)
 	departamentu = forms.ModelChoiceField(label="Departamentu", queryset=Departamentu.objects.filter(is_active=True), required=False)
@@ -40,7 +59,12 @@ class UserForm(forms.ModelForm):
 					self.fields[k].initial = getattr(scope, f'{k}_id')
 			self.fields['password'].help_text = 'Husik mamuk atu la troka.'
 		else:
-			self.fields['password'].required = True
+			self.fields['username'].required = False
+			self.fields['username'].help_text = 'Husik mamuk: uza naran dahuluk (ezemplu: Joao Silva -> joao).'
+			if password_inisial():
+				self.fields['password'].help_text = 'Husik mamuk: uza password inisiál sistema; uzuáriu tenke troka bainhira login.'
+			else:
+				self.fields['password'].required = True
 			self.fields['is_active'].initial = True
 		self.helper = FormHelper()
 		self.helper.form_method = 'post'
@@ -98,6 +122,16 @@ class UserForm(forms.ModelForm):
 				scope[k] = None
 		cleaned.update(scope)
 		password = cleaned.get('password')
+		if not self.instance.pk:
+			if not cleaned.get('username'):
+				cleaned['username'] = username_husi_naran(cleaned.get('first_name'))
+			inisial = password_inisial()
+			if not password and inisial:
+				cleaned['password'] = inisial
+			elif not password:
+				self.add_error('password', 'Password tenke iha (password inisiál la konfigura).')
+			if inisial and cleaned.get('password') == inisial:
+				password = None                        # password inisiál la presiza validasaun (troka obrigatóriu)
 		if password:
 			try:
 				validate_password(password, user=self.instance if self.instance.pk else User(username=cleaned.get('username', '')))

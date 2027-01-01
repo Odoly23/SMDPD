@@ -1,4 +1,5 @@
 from django.contrib.auth.models import User
+from django.test import override_settings
 from django.urls import reverse
 from config import roles
 from config.tests import BaseData
@@ -105,3 +106,50 @@ class LogoNavbarTests(BaseData):
 		self.assertEqual(r.status_code, 302, getattr(r, 'context', None) and r.context['form'].errors)
 		self.org.refresh_from_db()
 		self.assertTrue(self.org.logo.name.startswith('logo_orgaun/'))
+
+
+@override_settings(PASSWORD_INISIAL='Inisial-Teste-1')  # nosec B105
+class UserDefaultTests(BaseData):
+	def dados(self, **extra):
+		d = {'first_name': 'Joao Silva Costa', 'email': '', 'is_active': 'on', 'group': roles.PRESIDENTE}
+		d.update(extra)
+		return d
+
+	def test_username_naran_dahuluk_no_password_inisiál(self):
+		self.login(roles.ADMIN)
+		r = self.client.post(reverse('user-add'), self.dados(username='', password=''))
+		self.assertEqual(r.status_code, 302, getattr(r, 'context', None) and r.context['form'].errors)
+		u = User.objects.get(username='joao')
+		self.assertTrue(u.check_password('Inisial-Teste-1'))
+		self.assertTrue(u.scope.troka_password)
+
+	def test_username_sama_aumenta_númeru(self):
+		self.login(roles.ADMIN)
+		for _ in range(2):
+			self.client.post(reverse('user-add'), self.dados(username='', password=''))
+		self.assertTrue(User.objects.filter(username='joao').exists())
+		self.assertTrue(User.objects.filter(username='joao2').exists())
+
+	def test_username_no_password_manual_sei_uza(self):
+		self.login(roles.ADMIN)
+		r = self.client.post(reverse('user-add'), self.dados(username='xpto', password='Senha-Forte-987'))
+		self.assertEqual(r.status_code, 302)
+		self.assertTrue(User.objects.get(username='xpto').check_password('Senha-Forte-987'))
+
+	def test_edita_password_mamuk_la_troka(self):
+		self.login(roles.ADMIN)
+		self.client.post(reverse('user-add'), self.dados(username='', password=''))
+		u = User.objects.get(username='joao')
+		r = self.client.post(reverse('user-update', args=[u.pk]), self.dados(username='joao', password='', first_name='Joao Silva'))
+		self.assertEqual(r.status_code, 302, getattr(r, 'context', None) and r.context['form'].errors)
+		u.refresh_from_db()
+		self.assertTrue(u.check_password('Inisial-Teste-1'))
+
+
+class UserSemPasswordInisialTests(BaseData):
+	@override_settings(PASSWORD_INISIAL='')
+	def test_password_mamuk_tolak_se_laiha_inisial(self):
+		self.login(roles.ADMIN)
+		r = self.client.post(reverse('user-add'), {'first_name': 'Ana Lima', 'username': '', 'password': '', 'is_active': 'on', 'group': roles.PRESIDENTE})
+		self.assertEqual(r.status_code, 200)
+		self.assertIn('password', r.context['form'].errors)

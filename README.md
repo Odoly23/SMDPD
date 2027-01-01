@@ -229,3 +229,7 @@ python manage.py test
 
 - Lista membru uza paginasaun server-side (25 per pájina) no esporta CSV tuir filtru no área uzuáriu.
 - Tema visuál: layout topbar + navbar + sidebar mobile (`layout.css`), komponen Bootstrapious (`style.default.css`) + `main.css`. Kór tuir logo PLP: verde, kuning no azul.
+
+## Uzuáriu foun (Admin)
+
+Iha menu Uzuáriu → Aumenta: se **username** husik mamuk, sistema uza **naran dahuluk** (Joao Silva → `joao`; se iha ona → `joao2`). Se **password** husik mamuk, uza password inisiál husi `.env` (`PASSWORD_INISIAL`, la rai iha kódigu tanba repozitóriu públiku) no uzuáriu **tenke troka** bainhira login dahuluk. Se `PASSWORD_INISIAL` mamuk, Admin tenke hakerek password.

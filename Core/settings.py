@@ -12,6 +12,8 @@ load_dotenv(BASE_DIR / '.env')
 DEBUG = os.environ.get('DJANGO_DEBUG', 'False') == 'True'
 
 SECRET_KEY = os.environ.get('DJANGO_SECRET_KEY')
+# Password inisiál uzuáriu foun ne'ebé Admin kria ho password mamuk (uzuáriu tenke troka bainhira login dahuluk). Define iha .env
+PASSWORD_INISIAL = os.environ.get('PASSWORD_INISIAL', '')
 if not SECRET_KEY:
 	if DEBUG:
 		SECRET_KEY = 'dev-only-key-troka-iha-produksaun'  # nosec B105 - deit ba DEBUG/dezenvolvimentu
